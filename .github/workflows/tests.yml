@@ -22,3 +22,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: quickstart 재현성 점검
         run: python quickstart/tests/check_reproducible.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 브라우저 데모 이식 일치 검사
+        run: node demo/selftest.js

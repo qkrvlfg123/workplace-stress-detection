@@ -10,6 +10,8 @@
 
 표본 31명·순열검정 p = 0.10 으로 통계적 유의에는 미달하고, 0.62 는 기준 스냅샷 기록값(보관 파일로 지금 재현되는 값은 0.649).
 
+**브라우저 데모: [`demo/`](demo/)** — 타이핑하면 1차 모델이 그 자리에서 과부하 지수를 산출한다. 계산은 전부 브라우저 안에서 일어나고 전송은 없다.
+
 **전체 보고서: [`docs/final_report.md`](docs/final_report.md)** ([PDF](docs/final_report.pdf), 55쪽 · 그림 51장) — 방법론·검증·자동화 전 과정을 8개 파트로 정리한 문서. 아래 각 폴더가 그 파트의 구현. 앱, 백엔드, 수집 서버는 포함하지 않는다.
 
 ## 전체 구성
@@ -173,6 +175,7 @@ carepong/
 ├── emotion-classifier/        PART Ⅶ         감정분류 모델 (KcELECTRA)
 ├── empathy-chatbot/           PART Ⅶ         공감 대화 프롬프트·라우팅·서빙
 ├── trigger_effect/            트리거 유형 효과 준실험 분석 (성향점수 IPTW·층화)
+├── demo/                      브라우저 데모 — 1차 모델을 그 자리에서 돌려 보는 한 페이지
 │
 └── quickstart/                받아서 바로 실행하는 최소 묶음
     ├── keyboard_model/        1차 추론 (계수 내장, 표준 라이브러리만)
@@ -191,12 +194,29 @@ pip install -r requirements.txt
 python quickstart/demo/run_demo.py               # 합성 입력으로 두 모델 실행
 python quickstart/tests/check_reproducible.py    # 재실행 결과가 기대값과 같은지 확인
 python quickstart/tests/selftest_mutations.py    # 위 확인의 역방향 시험 (21가지)
+
+node demo/selftest.js                            # 브라우저 데모의 이식 일치 검사
+python -m http.server 8000                       # http://127.0.0.1:8000/demo/ 로 데모 열기
 ```
 
 - `selftest_mutations.py`는 quickstart 폴더를 임시 폴더로 복사해 21가지로 일부러 바꾸고(모델 계수, 결측 대체값, 단계 컷, RMSSD·pNN50 계산, 피크 검출 기준, 판정 밴드, 개인화 상수, 중복 제거, 기대값 파일) 위 확인이 FAIL 을 내는지 본다. 19가지가 잡히고, 잡히지 않는 2가지(학습·현장검증 스크립트)는 실측 데이터가 있어야 돌아가는 경로여서 근거를 스크립트에 적어 뒀다.
 - 역방향 시험에서 결측 대체값 일부가 한 번도 쓰이지 않는 빈틈이 드러나, 마우스 활동만 보고된 예시를 추가해 16개 대체값이 모두 쓰이도록 했다.
 - 학습과 평가를 다시 돌리려면 SWELL-KW와 MAUS를 각 배포처에서 받아야 한다. 순서는 [docs/04_reproducibility.md](docs/04_reproducibility.md)에 있다.
 - `quickstart/keyboard_model/field_validation/`은 수집 데이터가 있어야 실행된다. 데이터를 공개하지 않으므로 코드만 뒀다.
+
+## 서비스 나머지 코드
+
+이 저장소는 데이터 분석·모델 파트다. 데스크톱 앱·백엔드·랜딩 사이트는 팀 조직 저장소에 있다.
+
+| 저장소 | 내용 |
+|---|---|
+| [asiae-girls-2026/carepong-app](https://github.com/asiae-girls-2026/carepong-app) | 데스크톱 앱 (Electron) |
+| [asiae-girls-2026/backend-service](https://github.com/asiae-girls-2026/backend-service) | API 서버·Lambda·ETL |
+| [asiae-girls-2026/carepong-site](https://github.com/asiae-girls-2026/carepong-site) | 랜딩 사이트 |
+| [asiae-girls-2026/carepong-releases](https://github.com/asiae-girls-2026/carepong-releases) | 설치 파일 배포 |
+
+서비스 운영은 끝났다. 설치 파일은 받을 수 있지만 **API 서버와 PPG 서버가 내려가 있어 현재는 동작하지 않는다**
+(2026-12-06 확인: API 503, PPG 서버 무응답). 모델이 실제로 도는 모습은 위의 [`demo/`](demo/) 로 확인할 수 있다.
 
 ## 라이선스
 

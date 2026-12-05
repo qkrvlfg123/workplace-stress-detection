@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1차 행동 모델 데모 — 키보드·마우스 과부하 지수</title>
+<meta name="description" content="키보드·마우스 입력 타이밍 16개 피처로 업무 과부하 지수를 산출하는 로지스틱 회귀 모델의 브라우저 데모. 계산은 전부 이 페이지 안에서 일어나고 전송은 없다.">
+<style>
+  .viz-root, body {
+    color-scheme: light;
+    --surface-0:#f7fbfd; --surface-1:#ffffff;
+    --tint-sky:#e8f4fa; --tint-green:#edf7e6; --track:#e3eef4;
+    --border:#d9e7ee; --grid:#eaf2f6;
+    --text-1:#16262e; --text-2:#5a7280; --text-3:#8aa0ab;
+    --sky:#2e9bcb; --green:#58a02b; --neutral:#9fb3bd;
+    --good:#0aac23; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root,
+    :root:where(:not([data-theme="light"])) body {
+      color-scheme: dark;
+      --surface-0:#0f1417; --surface-1:#14181b;
+      --tint-sky:#16303c; --tint-green:#1d2e18; --track:#1e272c;
+      --border:#27333a; --grid:#1d262b;
+      --text-1:#e8f1f5; --text-2:#93a8b3; --text-3:#6d828d;
+      --sky:#3ba3d1; --green:#64af35; --neutral:#5a6c76;
+    }
+  }
+  :root[data-theme="dark"] .viz-root, :root[data-theme="dark"] body {
+    color-scheme: dark;
+    --surface-0:#0f1417; --surface-1:#14181b;
+    --tint-sky:#16303c; --tint-green:#1d2e18; --track:#1e272c;
+    --border:#27333a; --grid:#1d262b;
+    --text-1:#e8f1f5; --text-2:#93a8b3; --text-3:#6d828d;
+    --sky:#3ba3d1; --green:#64af35; --neutral:#5a6c76;
+  }
+
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    margin:0; background:var(--surface-0); color:var(--text-1);
+    font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Apple SD Gothic Neo",
+      "Malgun Gothic","맑은 고딕",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:15px; line-height:1.65;
+    font-variant-numeric:tabular-nums; letter-spacing:-0.01em;
+  }
+  .wrap { max-width:960px; margin:0 auto; padding:40px 24px 72px; }
+
+  h1 { font-size:26px; line-height:1.3; margin:0 0 10px; letter-spacing:-0.02em; }
+  h2 { font-size:17px; margin:0 0 4px; letter-spacing:-0.015em; }
+  p  { margin:0 0 10px; }
+  .lede { color:var(--text-2); font-size:15px; max-width:62ch; }
+  .note { color:var(--text-3); font-size:12.5px; line-height:1.6; margin:8px 0 0; }
+  .sect-note { color:var(--text-2); font-size:13px; margin:0 0 14px; max-width:68ch; }
+  a { color:var(--sky); text-underline-offset:3px; }
+  code { font-size:12.5px; background:var(--tint-sky); padding:1px 5px; border-radius:4px; }
+
+  header { display:flex; gap:16px; align-items:flex-start; justify-content:space-between;
+           flex-wrap:wrap; margin-bottom:28px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600;
+           padding:4px 10px; border-radius:999px; border:1px solid var(--border);
+           background:var(--tint-green); color:var(--text-1); white-space:nowrap; }
+  .btn { font:inherit; font-size:13px; padding:7px 13px; border-radius:9px; cursor:pointer;
+         border:1px solid var(--border); background:var(--surface-1); color:var(--text-1); }
+  .btn:hover { background:var(--tint-sky); }
+  .btn[aria-pressed="true"] { background:var(--sky); border-color:var(--sky); color:#fff; }
+
+  .card { background:var(--surface-1); border:1px solid var(--border); border-radius:14px;
+          padding:22px 22px 20px; margin:0 0 18px; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .controls { margin-bottom:14px; }
+
+  textarea {
+    width:100%; min-height:104px; resize:vertical; font:inherit; font-size:14.5px;
+    padding:13px 15px; border-radius:11px; border:1px solid var(--border);
+    background:var(--surface-0); color:var(--text-1); line-height:1.6;
+  }
+  textarea:focus { outline:2px solid var(--sky); outline-offset:1px; }
+
+  .hero { display:flex; gap:28px; align-items:flex-end; flex-wrap:wrap; margin-bottom:4px; }
+  .hero-num { font-size:60px; font-weight:650; line-height:1; letter-spacing:-0.035em; }
+  .hero-unit { font-size:19px; color:var(--text-2); font-weight:500; margin-left:4px;
+               letter-spacing:-0.01em; }
+  .hero-label { font-size:12.5px; color:var(--text-2); margin-bottom:9px; }
+  .level { display:inline-flex; align-items:center; gap:7px; font-size:14px; font-weight:650;
+           padding:6px 13px; border-radius:999px; border:1px solid var(--border);
+           background:var(--surface-0); }
+  .level .dot { width:9px; height:9px; border-radius:2px; flex:none; }
+
+  .kpi { display:grid; grid-template-columns:repeat(auto-fit,minmax(142px,1fr)); gap:12px;
+         margin:16px 0 0; }
+  .kpi > div { background:var(--surface-0); border:1px solid var(--border);
+               border-radius:11px; padding:12px 14px; }
+  .kpi .k { font-size:11.5px; color:var(--text-2); margin-bottom:3px; }
+  .kpi .v { font-size:21px; font-weight:620; letter-spacing:-0.02em; }
+
+  svg { display:block; width:100%; height:auto; overflow:visible; }
+  .tick-txt { font-size:10.5px; fill:var(--text-3); }
+  .axis-txt { font-size:11px; fill:var(--text-2); }
+  .lbl-txt  { font-size:11.5px; fill:var(--text-1); }
+
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:right; padding:7px 9px; border-bottom:1px solid var(--grid); }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:11.5px; color:var(--text-2); font-weight:600; white-space:nowrap; }
+  td.imp { color:var(--text-3); }
+  details > summary { cursor:pointer; font-size:13px; color:var(--text-2); padding:4px 0; }
+
+  .legend { display:flex; gap:16px; flex-wrap:wrap; font-size:12px; color:var(--text-2);
+            margin:0 0 10px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .legend i { width:11px; height:11px; border-radius:3px; display:inline-block; flex:none;
+              border:1px solid var(--border); }
+
+  .tip { position:fixed; pointer-events:none; z-index:50; background:var(--surface-1);
+         border:1px solid var(--border); border-radius:9px; padding:7px 10px; font-size:12px;
+         color:var(--text-1); box-shadow:0 6px 20px rgba(16,38,46,.14); opacity:0;
+         transition:opacity .09s; max-width:260px; }
+  .tip.on { opacity:1; }
+  .tip b { font-weight:650; }
+
+  .checks { font-size:13px; margin:0; padding:0; }
+  .checks li { margin:0 0 9px; list-style:none; display:flex; gap:9px; align-items:flex-start; }
+  .checks .st { font-weight:700; font-size:11px; padding:2px 7px; border-radius:6px; flex:none;
+                margin-top:2px; border:1px solid var(--border); }
+  .figs { display:grid; gap:18px; }
+  .figs figure { margin:0; }
+  .figs img { width:100%; height:auto; border:1px solid var(--border); border-radius:11px;
+              background:#fff; }
+  .figs figcaption { font-size:12.5px; color:var(--text-2); margin-top:7px; }
+  footer { margin-top:34px; padding-top:20px; border-top:1px solid var(--border);
+           font-size:12.5px; color:var(--text-3); }
+  footer p { margin:0 0 7px; }
+  @media (max-width:640px) {
+    .wrap { padding:28px 16px 56px; }
+    .hero-num { font-size:48px; }
+  }
+</style>
+</head>
+<body class="viz-root">
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>키보드·마우스 과부하 지수 — 1차 행동 모델 데모</h1>
+    <p class="lede">
+      아래 칸에 아무 글이나 타이핑하고 마우스를 움직이면, 입력 <strong>타이밍</strong>에서
+      16개 피처를 뽑아 업무 과부하 지수를 0~100으로 산출한다.
+      배포된 모델 파일의 계수를 그대로 쓴다.
+    </p>
+  </div>
+  <div class="row">
+    <span class="badge">● 전송 없음 · 전부 이 페이지 안에서 계산</span>
+    <button class="btn" id="theme" type="button">다크 모드</button>
+  </div>
+</header>
+
+<section class="card">
+  <h2>입력</h2>
+  <p class="sect-note">
+    키 입력은 <strong>종류별 개수와 시각만</strong> 센다. 어떤 글자인지는 어디에도 담지 않는다.
+    마우스 이동·클릭·휠은 이 페이지 전체에서 집계한다.
+  </p>
+  <div class="row controls">
+    <button class="btn" id="w5"  type="button" aria-pressed="true">창 5초 (압축)</button>
+    <button class="btn" id="w60" type="button" aria-pressed="false">창 60초 (실제)</button>
+    <button class="btn" id="reset" type="button">초기화</button>
+    <span class="note" style="margin:0">
+      실제 서비스는 1분 창이다. 30분을 기다릴 수 없어 데모 기본값은 1창 = 5초로 압축했다.
+    </span>
+  </div>
+  <textarea id="ta" placeholder="여기에 타이핑. 빠르게 치다가 멈추거나, 지우개(Backspace)를 많이 쓰면 지수가 움직인다." spellcheck="false"></textarea>
+  <p class="note" id="winstat">창 수집 중…</p>
+</section>
+
+<section class="card">
+  <h2>과부하 지수</h2>
+  <p class="sect-note">
+    직전 30창의 평균 피처로 산출한다. 보고서에서 AUC를 낸 경로와 같은 집계 단위다.
+  </p>
+  <div class="hero">
+    <div>
+      <div class="hero-label">과부하 지수</div>
+      <div><span class="hero-num" id="score">—</span><span class="hero-unit">/ 100</span></div>
+    </div>
+    <div id="levelBox"></div>
+  </div>
+  <div style="margin-top:18px">
+    <svg id="meter" viewBox="0 0 720 58" role="img"
+         aria-label="과부하 지수 미터. 관찰 기준 50, 개입 기준 63."></svg>
+  </div>
+  <div class="kpi">
+    <div><div class="k">보정 전 확률</div><div class="v" id="kRaw">—</div></div>
+    <div><div class="k">보정 후 확률</div><div class="v" id="kProb">—</div></div>
+    <div><div class="k">수집한 창</div><div class="v" id="kWin">0</div></div>
+    <div><div class="k">결측 대체 피처</div><div class="v" id="kImp">0</div></div>
+  </div>
+  <p class="note">
+    보정은 isotonic 22점 단조 보간이다. 확률을 실제 비율에 맞춰 눌러 주기 때문에
+    보정 전 0.93이 보정 후 0.74로 내려가는 식의 차이가 난다.
+  </p>
+</section>
+
+<section class="card">
+  <h2>알람 규칙 — 최근 30창 중 20창</h2>
+  <p class="sect-note">
+    일시적으로 치솟았다고 바로 끼어들지 않는다.
+    <strong>최근 30창 중 지수 63 이상인 창이 20개를 넘을 때만</strong> 체크인을 제안한다.
+    연속이 아니라 누적이고, 창이 1칸씩 밀리는 슬라이딩 방식이다.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--sky)"></i>지수 63 이상</span>
+    <span><i style="background:var(--track)"></i>63 미만 · 활동 없는 창 포함</span>
+    <span><i style="background:var(--surface-1)"></i>아직 수집 안 된 창</span>
+  </div>
+  <svg id="strip" viewBox="0 0 720 76" role="img"
+       aria-label="최근 30창의 과부하 여부 블록과 알람 도달 상황"></svg>
+  <p class="note" id="alarmTxt">—</p>
+</section>
+
+<section class="card">
+  <h2>창별 지수 추이</h2>
+  <p class="sect-note">
+    창 하나하나의 지수다. 위의 알람 규칙이 세는 대상이 이 값이다. 선에 마우스를 올리면 값이 나온다.
+  </p>
+  <svg id="line" viewBox="0 0 720 220" role="img"
+       aria-label="창별 과부하 지수 추이. 개입 기준 63에 기준선."></svg>
+</section>
+
+<section class="card">
+  <h2>판정 근거 — 피처별 기여도</h2>
+  <p class="sect-note">
+    로지스틱 회귀라서 <strong>계수 × 표준화값</strong>이 그대로 판정 근거가 된다.
+    오른쪽으로 뻗으면 지수를 올린 피처, 왼쪽이면 내린 피처다. 기여가 큰 8개만 보인다.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--sky)"></i>지수를 올림</span>
+    <span><i style="background:var(--green)"></i>지수를 내림</span>
+  </div>
+  <svg id="contrib" viewBox="0 0 720 300" role="img"
+       aria-label="피처별 기여도 발산 막대"></svg>
+  <details style="margin-top:12px">
+    <summary>16개 피처 값 전체 보기 (표)</summary>
+    <div style="overflow-x:auto; margin-top:10px">
+      <table id="ftab">
+        <thead><tr>
+          <th>피처</th><th>직전 30창 평균</th><th>표준화값 z</th><th>계수</th><th>기여도</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">
+      회색으로 표시된 행은 값이 없어 학습 중앙값으로 대체한 피처다.
+      <strong>SnDoubleClicked·SnDragged 는 배포 수집기가 집계하지 않아 항상 0</strong>이며,
+      데모도 같게 두었다.
+    </p>
+  </details>
+</section>
+
+<section class="card">
+  <h2>개인화 — 평소 대비로 판정</h2>
+  <p class="sect-note">
+    사람마다 평소 타이핑량이 16배까지 차이가 나서, 공통 기준 하나로는 과탐·미탐을 피할 수 없다.
+    그래서 판정 기준을 개인 평소값 쪽으로 끌어온다 —
+    <strong>w = n / (n + 300)</strong>, n은 그 사람의 쌓인 창 수다.
+    새 사용자는 w = 0에서 출발해 집단 기준을 쓰고, 데이터가 쌓이면 자동으로 개인 쪽으로 옮겨간다.
+    재학습은 필요 없다.
+  </p>
+  <div class="row controls">
+    <button class="btn" id="pOff" type="button" aria-pressed="true">개인화 끔 (콜드스타트)</button>
+    <button class="btn" id="pOn"  type="button" aria-pressed="false">개인화 켬</button>
+  </div>
+  <svg id="shrink" viewBox="0 0 720 200" role="img"
+       aria-label="개인화 가중치 w와 쌓인 창 수 n의 관계 곡선"></svg>
+  <p class="note" id="shrinkTxt">—</p>
+  <p class="note">
+    실제 테스터가 도달한 w는 중앙값 0.494였고, 설계 목표(2주 약 86%)에 이른 사람은 30명 중 3명이었다.
+    보고한 개인화 이득 +0.049는 개인화가 절반만 적용된 상태에서 잰 값이다.
+  </p>
+</section>
+
+<section class="card">
+  <h2>수집하는 것 — 타이밍만</h2>
+  <p class="sect-note">
+    현재 창에서 발생한 입력의 <strong>시각</strong>이다. 글자도, 키 코드도 없다.
+    비밀번호·메시지 같은 민감한 입력이 애초에 담기지 않는 구조다.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--sky)"></i>키 입력</span>
+    <span><i style="background:var(--green)"></i>마우스</span>
+  </div>
+  <svg id="timing" viewBox="0 0 720 86" role="img"
+       aria-label="현재 창에서 발생한 키·마우스 입력의 시각"></svg>
+  <p class="note">
+    이 설계의 대가도 있다. 내용을 안 담으니 한글·영문 같은 언어별 분석은 구조적으로 불가능하다.
+  </p>
+</section>
+
+<section class="card">
+  <h2>이식 일치 검사</h2>
+  <p class="sect-note">
+    이 페이지의 계산이 파이썬 추론 코드와 같은 값을 내는지, 열 때마다 브라우저에서 확인한다.
+    기대값은 저장소의 <code>validation_samples.json</code>이다.
+    아래 <strong>역방향 시험</strong>은 계수를 일부러 틀리게 넣어 이 검사가 실제로 FAIL을 내는지 본다 —
+    FAIL이 안 나오면 검사 자체가 아무것도 보장하지 않는다.
+  </p>
+  <ul class="checks" id="checks"></ul>
+</section>
+
+<section class="card">
+  <h2>이 모델의 성능과 한계</h2>
+  <p class="sect-note">
+    데모가 보여주는 것은 계산 경로이고, 그 경로의 성능은 아래가 전부다.
+  </p>
+  <div class="kpi" style="margin-top:0">
+    <div><div class="k">공개 데이터 (SWELL, 25명)</div><div class="v">AUC 0.63</div></div>
+    <div><div class="k">실사용 수집 (31명)</div><div class="v">0.48 → 0.62</div></div>
+    <div><div class="k">순열검정</div><div class="v">p = 0.10</div></div>
+    <div><div class="k">보관 파일 재현값</div><div class="v">0.649</div></div>
+  </div>
+  <p class="note">
+    0.62는 기준 스냅샷의 <strong>기록값</strong>이고, 그 스냅샷 파일이 없어 지금은 재실행할 수 없다.
+    보관된 파일로 지금 다시 계산되는 값은 0.649 하나다.
+    표본 31명으로 <strong>통계적 유의에는 미달</strong>한다(p = 0.10 &gt; 0.05).
+    라벨을 사람 안에서만 섞은 순열 귀무 평균이 0.551이라, 비교 기준선은 0.5가 아니라 약 0.55로 보는 쪽이 정확하다.
+    또 30분 집계는 트리거 커플링을 줄이지만 없애지 못한다 — 무작위 트리거 응답만으로 재평가하면 0.586
+    [0.464~0.728]으로 찍기를 배제하지 못한다.
+    행동 신호의 확실한 근거는 공개 데이터(0.63)이고, 자체 데이터는 그 방향을 재현한 것으로 둔다.
+  </p>
+  <div class="figs" style="margin-top:20px">
+    <figure>
+      <img src="figs/그림_14.png" alt="단계별 AUC 막대그래프. 직전 1분 0.48, 30분 집계 0.55, 30분과 개인화 0.62, SWELL 상한 0.63 기준선.">
+      <figcaption>집계 구간·개인 기준선 재설계 단계별 AUC — 0.48 → 0.55 → 0.62</figcaption>
+    </figure>
+    <figure>
+      <img src="figs/그림_10.png" alt="피처 결합별 AUC 막대그래프. 키보드 0.578, 마우스 0.579, 유의한 11개 0.617, 전체 16개 0.634.">
+      <figcaption>개별 지표는 약해도 16개 전부 결합이 가장 높다 (0.634). 유의한 11개만 쓰면 0.617로 내려간다</figcaption>
+    </figure>
+    <figure>
+      <img src="figs/그림_19.png" alt="리듬 파생변수 평가 막대그래프. 학습셋 0.787이지만 교차검증에서 0.476으로 붕괴.">
+      <figcaption>기각한 시도 — 타이핑 리듬 파생변수 37개는 학습셋 0.787이지만 처음 보는 사용자에서 0.476으로 무너졌다 (순열검정 p ≈ 0.90)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<footer>
+  <p>
+    모델: 로지스틱 회귀 16피처 · 학습 데이터 SWELL-KW (Koldijk et al., ICMI 2014, 지식노동자 25명).
+    계수·표준화·isotonic·판정 컷은 저장소의 <code>keyboard-mouse/models/model_v1.json</code>에서 생성했다.
+  </p>
+  <p>
+    이 모델이 재는 것은 <strong>업무 과부하</strong>이고 체감 스트레스가 아니다.
+    생리 스트레스는 2차 HRV 모델의 소관이며, 그쪽은 파이썬 모델 파일이라 브라우저로 옮기지 않았다.
+  </p>
+  <p>
+    데모는 창 길이를 압축하고, 마우스 집계 범위가 데스크톱 전체가 아닌 이 페이지로 한정된다.
+    그 두 가지를 빼면 계산 경로는 배포본과 같다. 입력·점수는 전송하지도, 저장하지도 않는다.
+  </p>
+  <p id="repo"></p>
+</footer>
+
+</div>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { MODEL, FEATURES, predict, shrinkWeight, DEFAULT_K,
+         CUT_OBSERVE, CUT_INTERVENE } from './model.js';
+
+const $ = (id) => document.getElementById(id);
+const SVGNS = 'http://www.w3.org/2000/svg';
+const el = (n, a = {}) => {
+  const e = document.createElementNS(SVGNS, n);
+  for (const k in a) e.setAttribute(k, a[k]);
+  return e;
+};
+const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
+const css = (v) => getComputedStyle(document.body).getPropertyValue(v).trim();
+
+/* ── 상태 ─────────────────────────────────────── */
+const MODS = new Set(['Shift', 'Control', 'Alt', 'Meta']);
+const DIRECTION = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']);
+const ERRORKEYS = new Set(['Backspace', 'Delete']);
+const MAXWIN = 30;
+
+let winMs = 5000, personalOn = false;
+let cur = fresh(), curEvents = [], winStart = performance.now();
+let windows = [];
+let lastPos = null;
+
+function fresh() {
+  return { SnKeyStrokes:0, SnChars:0, SnSpecialKeys:0, SnDirectionKeys:0, SnErrorKeys:0,
+           SnShortcutKeys:0, SnSpaces:0, SnMouseAct:0, SnLeftClicked:0, SnRightClicked:0,
+           SnDoubleClicked:0, SnWheel:0, SnDragged:0, SnMouseDistance:0 };
+}
+
+/* 수집기(keyboard-mouse/collector/carepong.py)의 분류 규칙을 그대로 따른다. */
+function onKey(ev) {
+  const k = ev.key;
+  cur.SnKeyStrokes++;
+  curEvents.push({ t: performance.now() - winStart, kind: 'k' });
+  if (MODS.has(k)) { cur.SnSpecialKeys++; return; }
+  if (DIRECTION.has(k)) { cur.SnDirectionKeys++; return; }
+  if (ERRORKEYS.has(k)) { cur.SnErrorKeys++; return; }
+  if (k === ' ') { cur.SnSpaces++; return; }
+  if (k.length === 1) {
+    if (ev.ctrlKey || ev.altKey || ev.metaKey) cur.SnShortcutKeys++;
+    else cur.SnChars++;
+  } else {
+    cur.SnSpecialKeys++;
+  }
+}
+function mouseEvent() {
+  cur.SnMouseAct++;
+  curEvents.push({ t: performance.now() - winStart, kind: 'm' });
+}
+
+addEventListener('keydown', onKey);
+addEventListener('mousedown', (e) => { mouseEvent(); if (e.button === 0) cur.SnLeftClicked++; });
+addEventListener('contextmenu', () => { mouseEvent(); cur.SnRightClicked++; });
+addEventListener('wheel', () => { mouseEvent(); cur.SnWheel++; }, { passive: true });
+addEventListener('mousemove', (e) => {
+  if (lastPos) cur.SnMouseDistance += Math.hypot(e.clientX - lastPos.x, e.clientY - lastPos.y);
+  lastPos = { x: e.clientX, y: e.clientY };
+});
+
+/** 창 마감 — 비율 피처를 계산해 16피처를 완성한다. */
+function closeWindow() {
+  const s = { ...cur };
+  s.CharactersRatio = s.SnKeyStrokes ? s.SnChars / s.SnKeyStrokes : 0;
+  const den = s.SnChars + s.SnSpaces;
+  s.ErrorKeyRatio = den ? s.SnErrorKeys / den : 0;
+  s.SnMouseDistance = Math.round(s.SnMouseDistance * 10) / 10;
+  const r = predict(s);
+  windows.push({ feat: s, score: r.score, level: r.level });
+  if (windows.length > MAXWIN) windows.shift();
+  cur = fresh(); curEvents = []; winStart = performance.now();
+}
+
+/** 직전 30창의 피처 평균 — 보고서가 AUC를 낸 집계 단위. */
+function mean30() {
+  if (!windows.length) return null;
+  const out = {};
+  for (const f of FEATURES) {
+    out[f] = windows.reduce((a, w) => a + (w.feat[f] ?? 0), 0) / windows.length;
+  }
+  return out;
+}
+const personalMean = () => mean30();
+
+/* ── 툴팁 ─────────────────────────────────────── */
+const tip = $('tip');
+function showTip(ev, html) {
+  tip.innerHTML = html; tip.classList.add('on');
+  const r = tip.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY - r.height - 10;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if (y < 8) y = ev.clientY + 16;
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+const hideTip = () => tip.classList.remove('on');
+function hoverable(node, html) {
+  node.addEventListener('mousemove', (e) => showTip(e, html()));
+  node.addEventListener('mouseleave', hideTip);
+}
+
+/* ── 미터 ─────────────────────────────────────── */
+function drawMeter(score) {
+  const svg = $('meter'); clear(svg);
+  const W = 720, y = 16, h = 14;
+  svg.appendChild(el('rect', { x: 0, y, width: W, height: h, rx: 7, fill: css('--track') }));
+  if (score != null) {
+    const fw = Math.max(4, (score / 100) * W);
+    svg.appendChild(el('rect', { x: 0, y, width: fw, height: h, rx: 4, fill: css('--sky') }));
+  }
+  for (const [v, lab] of [[CUT_OBSERVE, '관찰 50'], [CUT_INTERVENE, '개입 63']]) {
+    const x = (v / 100) * W;
+    svg.appendChild(el('line', { x1: x, y1: y - 5, x2: x, y2: y + h + 5,
+                                 stroke: css('--text-3'), 'stroke-width': 1.5 }));
+    const t = el('text', { x: Math.min(x, W - 46), y: y + h + 20, class: 'tick-txt' });
+    t.textContent = lab; svg.appendChild(t);
+  }
+  for (const v of [0, 100]) {
+    const t = el('text', { x: v === 0 ? 0 : W, y: y - 8, class: 'tick-txt',
+                           'text-anchor': v === 0 ? 'start' : 'end' });
+    t.textContent = String(v); svg.appendChild(t);
+  }
+}
+
+/* ── 30창 블록 ─────────────────────────────────── */
+function drawStrip() {
+  const svg = $('strip'); clear(svg);
+  const W = 720, gap = 2, n = MAXWIN;
+  const bw = (W - gap * (n - 1)) / n, y = 10, h = 34;
+  let over = 0;
+  for (let i = 0; i < n; i++) {
+    const w = windows[i];
+    const has = !!w;                                     // 창을 수집했는가
+    const hot = has && w.score != null && w.score >= CUT_INTERVENE;
+    if (hot) over++;
+    const r = el('rect', { x: i * (bw + gap), y, width: bw, height: h, rx: 3,
+      fill: hot ? css('--sky') : has ? css('--track') : 'none',
+      stroke: has ? 'none' : css('--border'), 'stroke-width': 1,
+      'stroke-dasharray': has ? 'none' : '2 2' });
+    hoverable(r, () => !w
+      ? '<b>미수집</b> 창'
+      : w.score == null
+        ? `창 ${i + 1} · <b>활동 없음</b> — 판정하지 않는 창`
+        : `창 ${i + 1} · 지수 <b>${w.score}</b>` + (hot ? ' · 63 이상' : ''));
+    svg.appendChild(r);
+  }
+  const need = 20;
+  const bx = need * (bw + gap) - gap / 2;
+  svg.appendChild(el('line', { x1: bx, y1: y - 6, x2: bx, y2: y + h + 6,
+    stroke: css('--warning'), 'stroke-width': 2 }));
+  const t = el('text', { x: bx + 6, y: y + h + 20, class: 'axis-txt' });
+  t.textContent = '알람 기준 20창'; svg.appendChild(t);
+
+  const fired = over >= need;
+  $('alarmTxt').innerHTML = `63 이상인 창 <b>${over}</b> / 30 · ` + (fired
+    ? '<b style="color:var(--serious)">▲ 기준 도달 — 체크인 제안</b>'
+    : `알람까지 ${need - over}창 남음`);
+}
+
+/* ── 추이 라인 ─────────────────────────────────── */
+function drawLine() {
+  const svg = $('line'); clear(svg);
+  const W = 720, H = 220, L = 34, R = 10, T = 12, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const sx = (i) => L + (i / (MAXWIN - 1)) * iw;
+  const sy = (v) => T + ih - (v / 100) * ih;
+
+  for (const v of [0, 25, 50, 75, 100]) {
+    svg.appendChild(el('line', { x1: L, y1: sy(v), x2: W - R, y2: sy(v),
+      stroke: css('--grid'), 'stroke-width': 1 }));
+    const t = el('text', { x: L - 8, y: sy(v) + 4, class: 'tick-txt', 'text-anchor': 'end' });
+    t.textContent = String(v); svg.appendChild(t);
+  }
+  svg.appendChild(el('line', { x1: L, y1: sy(CUT_INTERVENE), x2: W - R, y2: sy(CUT_INTERVENE),
+    stroke: css('--serious'), 'stroke-width': 2, 'stroke-dasharray': '5 4' }));
+  const ct = el('text', { x: W - R, y: sy(CUT_INTERVENE) - 7, class: 'axis-txt',
+                          'text-anchor': 'end' });
+  ct.textContent = '개입 기준 63'; svg.appendChild(ct);
+
+  const pts = windows.map((w, i) => (w.score == null ? null : [sx(i), sy(w.score)]))
+                     .filter(Boolean);
+  if (pts.length > 1) {
+    svg.appendChild(el('polyline', { points: pts.map((p) => p.join(',')).join(' '),
+      fill: 'none', stroke: css('--sky'), 'stroke-width': 2,
+      'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  } else if (pts.length === 1) {
+    svg.appendChild(el('circle', { cx: pts[0][0], cy: pts[0][1], r: 4, fill: css('--sky') }));
+  }
+  const last = windows.length - 1;
+  if (last >= 0 && windows[last].score != null) {
+    svg.appendChild(el('circle', { cx: sx(last), cy: sy(windows[last].score), r: 4.5,
+      fill: css('--sky'), stroke: css('--surface-1'), 'stroke-width': 2 }));
+  }
+  const xt = el('text', { x: L, y: H - 8, class: 'tick-txt' });
+  xt.textContent = `오래된 창 → 최근 (창 1개 = ${winMs / 1000}초)`;
+  svg.appendChild(xt);
+
+  const cross = el('line', { x1: L, x2: L, y1: T, y2: T + ih, stroke: css('--text-3'),
+    'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0 });
+  svg.appendChild(cross);
+  const hit = el('rect', { x: L, y: T, width: iw, height: ih, fill: 'transparent' });
+  hit.addEventListener('mousemove', (ev) => {
+    const box = svg.getBoundingClientRect();
+    const px = ((ev.clientX - box.left) / box.width) * W;
+    const i = Math.max(0, Math.min(windows.length - 1,
+      Math.round(((px - L) / iw) * (MAXWIN - 1))));
+    const w = windows[i];
+    if (!w) { cross.setAttribute('opacity', 0); hideTip(); return; }
+    cross.setAttribute('x1', sx(i)); cross.setAttribute('x2', sx(i));
+    cross.setAttribute('opacity', 1);
+    showTip(ev, `창 ${i + 1} · 지수 <b>${w.score == null ? '판정 없음' : w.score}</b><br>` +
+      `키 ${w.feat.SnKeyStrokes} · 마우스 ${w.feat.SnMouseAct}`);
+  });
+  hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
+  svg.appendChild(hit);
+}
+
+/* ── 기여도 ─────────────────────────────────────── */
+function drawContrib(res) {
+  const svg = $('contrib'); clear(svg);
+  const W = 720, rowH = 30, N = 8, pad = 6;
+  svg.setAttribute('viewBox', `0 0 ${W} ${N * rowH + 34}`);
+  if (!res || !res.contrib.length) return;
+
+  const top = [...res.contrib].sort((a, b) => Math.abs(b.contrib) - Math.abs(a.contrib))
+                              .slice(0, N);
+  const maxAbs = Math.max(0.02, ...top.map((d) => Math.abs(d.contrib)));
+  const labW = 160, cx = labW + (W - labW) / 2, half = (W - labW) / 2 - 56;
+
+  svg.appendChild(el('line', { x1: cx, y1: 4, x2: cx, y2: N * rowH + 6,
+    stroke: css('--border'), 'stroke-width': 1 }));
+
+  top.forEach((d, i) => {
+    const y = i * rowH + pad;
+    const name = el('text', { x: 0, y: y + 15, class: 'lbl-txt' });
+    name.textContent = d.name; svg.appendChild(name);
+    const len = (Math.abs(d.contrib) / maxAbs) * half;
+    const up = d.contrib >= 0;
+    const r = el('rect', { x: up ? cx : cx - len, y: y + 5, width: Math.max(2, len),
+      height: 12, rx: 4, fill: up ? css('--sky') : css('--green') });
+    hoverable(r, () => `<b>${d.name}</b><br>표준화값 z ${d.z.toFixed(2)} × 계수 ` +
+      `${MODEL.coef[FEATURES.indexOf(d.name)].toFixed(3)}<br>기여도 ${d.contrib.toFixed(3)}`);
+    svg.appendChild(r);
+    const v = el('text', { x: up ? cx + len + 7 : cx - len - 7, y: y + 15,
+      class: 'tick-txt', 'text-anchor': up ? 'start' : 'end' });
+    v.textContent = (d.contrib >= 0 ? '+' : '') + d.contrib.toFixed(2);
+    svg.appendChild(v);
+  });
+  const lab = el('text', { x: cx, y: N * rowH + 24, class: 'tick-txt', 'text-anchor': 'middle' });
+  lab.textContent = '← 지수를 내림   |   지수를 올림 →'; svg.appendChild(lab);
+}
+
+/* ── 피처 표 ───────────────────────────────────── */
+function drawTable(feat, res) {
+  const tb = $('ftab').querySelector('tbody'); clear(tb);
+  if (!feat) return;
+  const imp = new Set(res ? res.imputed : []);
+  FEATURES.forEach((f, i) => {
+    const c = res ? res.contrib[i] : null;
+    const tr = document.createElement('tr');
+    const cells = [
+      f,
+      (feat[f] ?? 0).toFixed(f === 'SnMouseDistance' ? 0 : 2),
+      c ? c.z.toFixed(2) : '—',
+      MODEL.coef[i].toFixed(3),
+      c ? (c.contrib >= 0 ? '+' : '') + c.contrib.toFixed(3) : '—',
+    ];
+    cells.forEach((v) => {
+      const td = document.createElement('td');
+      td.textContent = v;
+      if (imp.has(f)) td.className = 'imp';
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+}
+
+/* ── 개인화 곡선 ───────────────────────────────── */
+function drawShrink() {
+  const svg = $('shrink'); clear(svg);
+  const W = 720, H = 200, L = 40, R = 14, T = 12, B = 32;
+  const iw = W - L - R, ih = H - T - B, NMAX = 1500;
+  const sx = (n) => L + (Math.min(n, NMAX) / NMAX) * iw;
+  const sy = (w) => T + ih - w * ih;
+
+  for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+    svg.appendChild(el('line', { x1: L, y1: sy(v), x2: W - R, y2: sy(v),
+      stroke: css('--grid'), 'stroke-width': 1 }));
+    const t = el('text', { x: L - 8, y: sy(v) + 4, class: 'tick-txt', 'text-anchor': 'end' });
+    t.textContent = v.toFixed(2); svg.appendChild(t);
+  }
+  let d = '';
+  for (let n = 0; n <= NMAX; n += 10) d += (n ? ' L' : 'M') + sx(n) + ',' + sy(shrinkWeight(n));
+  svg.appendChild(el('path', { d, fill: 'none', stroke: css('--green'), 'stroke-width': 2 }));
+
+  svg.appendChild(el('line', { x1: sx(DEFAULT_K), y1: sy(0), x2: sx(DEFAULT_K), y2: sy(0.5),
+    stroke: css('--text-3'), 'stroke-width': 1, 'stroke-dasharray': '3 3' }));
+  const kt = el('text', { x: sx(DEFAULT_K) + 6, y: sy(0.5) - 7, class: 'axis-txt' });
+  kt.textContent = 'K = 300 — 개인과 집단이 반반'; svg.appendChild(kt);
+
+  const n = windows.length;
+  const dot = el('circle', { cx: sx(n), cy: sy(shrinkWeight(n)), r: 5,
+    fill: css('--sky'), stroke: css('--surface-1'), 'stroke-width': 2 });
+  hoverable(dot, () => `이 세션 n = ${n} · w = ${shrinkWeight(n).toFixed(3)}`);
+  svg.appendChild(dot);
+
+  const xl = el('text', { x: L, y: H - 8, class: 'tick-txt' });
+  xl.textContent = '쌓인 창 수 n →  (w = 개인 기준에 주는 비중)'; svg.appendChild(xl);
+
+  $('shrinkTxt').innerHTML = personalOn
+    ? `개인화 <b>켬</b> · 이 세션 n = <b>${n}</b> → w = <b>${shrinkWeight(n).toFixed(3)}</b>. ` +
+      'n이 작아 거의 집단 기준으로 판정된다 — 신규 사용자가 겪는 상태가 이것이다.'
+    : `개인화 <b>끔</b> — 집단 기준(w = 0)으로만 판정한다. 이 세션 n = ${n}.`;
+}
+
+/* ── 타이밍 스트립 ─────────────────────────────── */
+function drawTiming() {
+  const svg = $('timing'); clear(svg);
+  const W = 720, y = 14, h = 40;
+  svg.appendChild(el('rect', { x: 0, y, width: W, height: h, rx: 6,
+    fill: css('--surface-0'), stroke: css('--border'), 'stroke-width': 1 }));
+  for (const e of curEvents) {
+    const x = Math.min(W - 2, (e.t / winMs) * W);
+    svg.appendChild(el('line', { x1: x, y1: e.kind === 'k' ? y + 4 : y + 22,
+      x2: x, y2: e.kind === 'k' ? y + 20 : y + 36,
+      stroke: e.kind === 'k' ? css('--sky') : css('--green'), 'stroke-width': 1.5 }));
+  }
+  const x = Math.min(W, ((performance.now() - winStart) / winMs) * W);
+  svg.appendChild(el('line', { x1: x, y1: y - 4, x2: x, y2: y + h + 4,
+    stroke: css('--text-3'), 'stroke-width': 1 }));
+  const t = el('text', { x: 0, y: y + h + 20, class: 'tick-txt' });
+  t.textContent = `현재 창 ${(winMs / 1000).toFixed(0)}초 · 이벤트 ${curEvents.length}건 (내용 없음, 시각만)`;
+  svg.appendChild(t);
+}
+
+/* ── 상태 배지 ─────────────────────────────────── */
+const LEVELS = {
+  normal:    { icon: '●', ko: '낮음', v: '--good' },
+  observe:   { icon: '◆', ko: '관찰', v: '--warning' },
+  intervene: { icon: '▲', ko: '개입', v: '--serious' },
+};
+function drawLevel(level) {
+  const box = $('levelBox');
+  if (!level) { box.innerHTML = '<span class="level">판정 전</span>'; return; }
+  const L = LEVELS[level];
+  box.innerHTML = `<span class="level"><span style="color:var(${L.v})">${L.icon}</span> ` +
+    `${L.ko} <span style="color:var(--text-2);font-weight:500">(${level})</span></span>`;
+}
+
+/* ── 전체 갱신 ─────────────────────────────────── */
+function statusLine() {
+  $('winstat').textContent =
+    `창 ${windows.length} / ${MAXWIN} 수집 · 현재 창 경과 ` +
+    `${((performance.now() - winStart) / 1000).toFixed(1)}초 / ${winMs / 1000}초`;
+}
+function render() {
+  const feat = mean30();
+  const res = feat ? predict(feat, personalOn ? personalMean() : null, windows.length) : null;
+  $('score').textContent = res && res.score != null ? res.score.toFixed(1) : '—';
+  $('kRaw').textContent  = res && res.raw_prob != null ? res.raw_prob.toFixed(3) : '—';
+  $('kProb').textContent = res && res.prob != null ? res.prob.toFixed(3) : '—';
+  $('kWin').textContent  = String(windows.length);
+  $('kImp').textContent  = res ? String(res.imputed.length) : '0';
+  drawLevel(res ? res.level : null);
+  drawMeter(res ? res.score : null);
+  drawStrip(); drawLine(); drawContrib(res); drawTable(feat, res);
+  drawShrink(); drawTiming(); statusLine();
+}
+
+let ticks = 0;
+setInterval(() => {
+  if (performance.now() - winStart >= winMs) closeWindow();
+  drawTiming(); statusLine();
+  if (++ticks % 5 === 0) render();
+}, 200);
+
+/* ── 조작 ─────────────────────────────────────── */
+function pressPair(aEl, bEl, aOn) {
+  aEl.setAttribute('aria-pressed', String(aOn));
+  bEl.setAttribute('aria-pressed', String(!aOn));
+}
+$('w5').onclick  = () => { winMs = 5000;  pressPair($('w5'), $('w60'), true);  render(); };
+$('w60').onclick = () => { winMs = 60000; pressPair($('w5'), $('w60'), false); render(); };
+$('pOff').onclick = () => { personalOn = false; pressPair($('pOff'), $('pOn'), true);  render(); };
+$('pOn').onclick  = () => { personalOn = true;  pressPair($('pOff'), $('pOn'), false); render(); };
+$('reset').onclick = () => {
+  windows = []; cur = fresh(); curEvents = []; winStart = performance.now();
+  $('ta').value = ''; render();
+};
+const themeBtn = $('theme');
+themeBtn.onclick = () => {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+  themeBtn.textContent = dark ? '다크 모드' : '라이트 모드';
+  render();
+};
+
+/* ── 이식 일치 검사 ─────────────────────────────── */
+const near = (a, b, tol = 0.05) =>
+  (a === null || a === undefined) && (b === null || b === undefined)
+    ? true : a !== null && b !== null && Math.abs(a - b) <= tol;
+
+function checkSamples(samples) {
+  return samples.map((s) => {
+    const got = predict(s.input), exp = s.expected, bad = [];
+    if (!near(got.score, exp.score)) bad.push('score');
+    if (!near(got.prob, exp.prob, 0.0005)) bad.push('prob');
+    if (!near(got.raw_prob, exp.raw_prob, 0.0005)) bad.push('raw_prob');
+    if (got.level !== exp.level) bad.push('level');
+    return { case: s.case, exp: exp.score, got: got.score, ok: bad.length === 0, bad };
+  });
+}
+function li(ok, label, detail) {
+  const color = ok ? '--good' : '--critical';
+  return `<li><span class="st" style="color:var(${color})">${ok ? 'PASS' : 'FAIL'}</span>` +
+    `<span>${label}${detail ? `<br><span class="note" style="margin:0">${detail}</span>` : ''}</span></li>`;
+}
+
+fetch('./validation_samples.json')
+  .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+  .then((samples) => {
+    const fwd = checkSamples(samples);
+    let html = fwd.map((r) => li(r.ok,
+      `<b>${r.case}</b> — 기대 ${r.exp === null ? 'null' : r.exp} / 산출 ` +
+      `${r.got === null ? 'null' : r.got}`,
+      r.ok ? '' : `어긋난 항목: ${r.bad.join(', ')}`)).join('');
+
+    const keep = MODEL.coef[1];
+    MODEL.coef[1] = keep + 0.3;
+    const broke = checkSamples(samples).some((r) => !r.ok);
+    MODEL.coef[1] = keep;
+    const back = checkSamples(samples).every((r) => r.ok);
+
+    html += li(broke, '<b>역방향 시험</b> — SnChars 계수를 +0.3 틀리게 넣으면 위 검사가 깨진다',
+      broke ? '틀린 계수를 실제로 걸러낸다.' : '계수를 틀렸는데도 통과했다 — 검사가 무의미하다.');
+    html += li(back, '<b>계수 복원</b> — 검사가 모델 상태를 오염시키지 않는다');
+    $('checks').innerHTML = html;
+  })
+  .catch(() => {
+    $('checks').innerHTML = li(false, '검증 샘플을 불러오지 못했다',
+      'file:// 로 직접 열면 브라우저가 로컬 파일 읽기를 막는다. ' +
+      '저장소 최상위에서 <code>python -m http.server</code> 로 띄우거나, ' +
+      '<code>node demo/selftest.js</code> 로 같은 검사를 돌릴 수 있다.');
+  });
+
+$('repo').innerHTML =
+  '코드·보고서: <a href="https://github.com/qkrvlfg123/workplace-stress-detection">' +
+  'qkrvlfg123/workplace-stress-detection</a> · ' +
+  '이 페이지의 추론 모듈은 <code>demo/model.js</code>, 같은 검사의 Node 판은 ' +
+  '<code>demo/selftest.js</code>.';
+
+render();
+</script>
+</body>
+</html>

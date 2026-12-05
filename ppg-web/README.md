@@ -15,7 +15,7 @@
 
 CarePong 2차 **손가락 PPG 측정 프론트**. 사용자가 QR로 이 페이지를 열어 폰 카메라에 손가락을 올리면 \~60초 PPG 원파형을 수집해 PPG 서버(`POST /measure`)로 전송하고, 반환된 스트레스 점수·판정(저/관찰/고)을 표시. 모델·판정은 서버([ppg-hrv/](../ppg-hrv))가 담당하며, 이 폴더는 **측정 UI만** 포함.
 
-전체 보고서: [keyboard-mouse-1st-modeling/docs/final_report.md](https://github.com/qkrvlfg123/keyboard-mouse-1st-modeling/blob/main/docs/final_report.md) — 이 폴더는 보고서 **§6.3 측정웹(Vercel) + 서버 배포** 에 해당.
+전체 보고서: [`docs/final_report.md`](../docs/final_report.md) — 이 폴더는 보고서 **§6.3 측정웹(Vercel) + 서버 배포** 에 해당.
 
 ```mermaid
 flowchart LR
