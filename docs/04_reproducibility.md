@@ -5,14 +5,39 @@
 ```bash
 pip install -r requirements.txt
 python quickstart/tests/check_reproducible.py
+python quickstart/tests/repro_check.py
 ```
 
-확인 항목 4개.
+`check_reproducible.py` 의 확인 항목 4개.
 
 1. 키보드·마우스 추론 결과가 `validation_samples.json`의 기대값과 같다
 2. `predict.py`에 내장한 계수와 `model_v1.json`이 같은 값
 3. 합성 입력 실행 결과가 `quickstart/tests/expected_demo_output.json`과 같다
 4. 같은 프로세스에서 두 번 실행한 결과가 서로 같다
+
+4번은 같은 프로세스 안에서 함수를 두 번 부르는 것이라 실행 조건이 바뀌었을 때 결과가
+흔들리는지는 보지 못한다. 그 부분은 `repro_check.py` 가 맡는다 — `demo/run_demo.py --json`
+을 **별도 프로세스로 두 번** 돌리되 조건을 다르게 준다.
+
+| 실행 | PYTHONHASHSEED | 작업 폴더 | 바이트코드 |
+| --- | --- | --- | --- |
+| A | 0 | 임시 폴더 run_a | 생성 |
+| B | 12345 | 임시 폴더 run_b | 생성 안 함 |
+
+해시 시드를 바꾸는 것은 집합·사전 순회 순서에 기대는 코드를 드러내기 위해서고, 작업 폴더를
+바꾸는 것은 상대 경로나 현재 폴더에 기대는 코드를 드러내기 위해서다. BLAS 스레드 수는 양쪽
+모두 1로 고정했다. 스레드 수가 다르면 합산 순서가 달라져 재현성과 무관한 차이가 섞인다.
+
+A 와 B 는 바이트 단위로 비교하고, 커밋된 기대값 파일과는 허용 오차 1e-6 으로 비교한다.
+기대값 파일을 만든 환경(Python 3.14 계열)과 CI 환경(3.12)이 달라 마지막 자리가 어긋날 수
+있어서다. 실행 기록은 [`quickstart/tests/repro_report.md`](../quickstart/tests/repro_report.md).
+
+**이 검사가 무엇을 잡는지**는 `python quickstart/tests/repro_check.py --selftest` 로 확인한다.
+quickstart 를 임시 폴더로 복사해 세 곳을 일부러 깨뜨리고 미달이 뜨는지 본다 — 합성 파형
+seed 를 매 실행 난수로(R01), 커밋된 기대값 파일의 지수 +1(R02), 집합 순회 순서를 출력에
+넣음(R03). R03 은 두 실행의 해시 시드를 같게 두면 잡히지 않는다(직접 확인함). 조건을 바꿔
+돌리는 것이 실제로 하는 일이 있다는 뜻이다. 세 가지 모두 미달로 잡힌다.
+`check_reproducible.py` 쪽 역방향 시험은 `selftest_mutations.py`(19건)가 따로 있다.
 
 - 숫자는 허용 오차 1e-6 안에서 비교한다.
 - 합성 PPG는 `seed=0`으로 고정했다.
