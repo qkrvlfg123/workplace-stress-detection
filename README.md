@@ -1,6 +1,7 @@
 # 케어퐁 (CarePong) 스트레스 감지 모델
 
 [![report](https://img.shields.io/badge/report-PDF-green)](docs/final_report.pdf)
+[![demo](https://img.shields.io/badge/demo-live-2e9bcb)](https://carepong-demo.vercel.app)
 
 키보드·마우스 사용 패턴과 손가락 PPG로 업무 중 스트레스 상태를 감지하는 모델 코드.
 
@@ -10,7 +11,7 @@
 
 표본 31명·순열검정 p = 0.10 으로 통계적 유의에는 미달하고, 0.62 는 기준 스냅샷 기록값(보관 파일로 지금 재현되는 값은 0.649).
 
-**브라우저 데모: [`demo/`](demo/)** — 타이핑하면 1차 모델이 그 자리에서 과부하 지수를 산출한다. 계산은 전부 브라우저 안에서 일어나고 전송은 없다.
+**브라우저 데모: https://carepong-demo.vercel.app**  ([소스](demo/)) — 타이핑하면 1차 모델이 그 자리에서 과부하 지수를 산출한다. 계산은 전부 브라우저 안에서 일어나고 전송은 없다.
 
 **전체 보고서: [`docs/final_report.md`](docs/final_report.md)** ([PDF](docs/final_report.pdf), 55쪽 · 그림 51장) — 방법론·검증·자동화 전 과정을 8개 파트로 정리한 문서. 아래 각 폴더가 그 파트의 구현. 앱, 백엔드, 수집 서버는 포함하지 않는다.
 
@@ -216,7 +217,7 @@ python -m http.server 8000                       # http://127.0.0.1:8000/demo/ �
 | [asiae-girls-2026/carepong-releases](https://github.com/asiae-girls-2026/carepong-releases) | 설치 파일 배포 |
 
 서비스 운영은 끝났다. 설치 파일은 받을 수 있지만 **API 서버와 PPG 서버가 내려가 있어 현재는 동작하지 않는다**
-(2026-12-06 확인: API 503, PPG 서버 무응답). 모델이 실제로 도는 모습은 위의 [`demo/`](demo/) 로 확인할 수 있다.
+(2026-12-06 확인: API 503, PPG 서버 무응답). 모델이 실제로 도는 모습은 [https://carepong-demo.vercel.app](https://carepong-demo.vercel.app) 에서 확인할 수 있다.
 
 ## 라이선스
 

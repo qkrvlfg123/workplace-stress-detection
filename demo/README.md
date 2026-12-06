@@ -3,6 +3,8 @@
 `keyboard-mouse/models/model_v1.json` 의 계수를 그대로 써서, 타이핑·마우스 입력에서
 업무 과부하 지수를 산출하는 한 페이지짜리 데모. 서버도 빌드 도구도 없다.
 
+배포본: <https://carepong-demo.vercel.app>
+
 ## 열어 보기
 
 ```bash
