@@ -13,11 +13,11 @@
 
 ## 개요
 
-손가락 PPG(폰 카메라 30fps)에서 HRV 4피처(mean_hr · rmssd · sdnn · pnn50, 60초 창, 개인 z-score)를 추출해 로지스틱 회귀로 스트레스 점수(0–100)를 산출. 2트랙 스트레스 측정의 **2차(HRV 생체신호) 트랙**으로, 1차(키보드·마우스 행동, [keyboard-mouse-1st-modeling](https://github.com/qkrvlfg123/keyboard-mouse-1st-modeling))를 생리 지표로 보완.
+손가락 PPG(폰 카메라 30fps)에서 HRV 4피처(mean_hr · rmssd · sdnn · pnn50, 60초 창, 개인 z-score)를 추출해 로지스틱 회귀로 스트레스 점수(0–100)를 산출. 2트랙 스트레스 측정의 **2차(HRV 생체신호) 트랙**으로, 1차(키보드·마우스 행동, [`keyboard-mouse/`](../keyboard-mouse/))를 생리 지표로 보완.
 
 - **성능.** MAUS 22명 **사람 단위 LOSO AUC 0.722**(개인 안정기준이 쌓인 뒤의 상한). 개인 기준선이 없는 **첫 측정은 0.579**.
 - **입력·판정.** 원파형 → HRV → 저/관찰/고 판정(경계 38.5·65.7) → RDS·S3 저장.
-- **전체 보고서.** 방법론·검증 전 과정은 [`keyboard-mouse-1st-modeling/docs/final_report.md`](https://github.com/qkrvlfg123/keyboard-mouse-1st-modeling/blob/main/docs/final_report.md) PART Ⅳ·Ⅴ.
+- **1차 트랙 문서.** 알고리즘 기준과 판단 기록은 [`keyboard-mouse/docs/algorithm_spec.md`](../keyboard-mouse/docs/algorithm_spec.md) · [`keyboard-mouse/docs/decision_log.md`](../keyboard-mouse/docs/decision_log.md). 방법론 전 과정을 담은 최종 보고서는 팀 내부 문서로 공개하지 않음.
 - **판단 기록.** 설계 선택의 이유·근거 수치·확인 방법은 [`docs/decision_log.md`](docs/decision_log.md).
 
 ```mermaid
@@ -164,7 +164,7 @@ MAUS 원본과 그로부터 추출한 결과 csv(`data/maus_our_*.csv`, `maus_hr
 
 ## Overview
 
-Extracts 4 HRV features (mean_hr · rmssd · sdnn · pnn50; 60-s window, personal z-score) from finger PPG (phone camera 30fps) and produces a 0–100 stress score via logistic regression. The **Stage 2 (HRV physiological) track** of 2-track stress sensing, complementing Stage 1 (keyboard/mouse behavior, [keyboard-mouse-1st-modeling](https://github.com/qkrvlfg123/keyboard-mouse-1st-modeling)) with a physiological signal.
+Extracts 4 HRV features (mean_hr · rmssd · sdnn · pnn50; 60-s window, personal z-score) from finger PPG (phone camera 30fps) and produces a 0–100 stress score via logistic regression. The **Stage 2 (HRV physiological) track** of 2-track stress sensing, complementing Stage 1 (keyboard/mouse behavior, [`keyboard-mouse/`](../keyboard-mouse/)) with a physiological signal.
 
 - **Performance.** MAUS 22 subjects, **person-level LOSO AUC 0.722** (upper bound once a personal baseline exists). The **first measurement is 0.579**.
 - **Input & decision.** raw waveform → HRV → low/observe/high verdict (bounds 38.5·65.7) → RDS·S3 storage.

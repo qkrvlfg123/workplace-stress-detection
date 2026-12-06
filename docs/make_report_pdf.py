@@ -47,7 +47,10 @@ th { background: #eef3f8; font-weight: 700; }
 tr:nth-child(even) td { background: #fafbfd; }
 figure { margin: 10px 0 14px; page-break-inside: avoid; }
 figure .cap { font-size: 9.2pt; font-weight: 700; color: #2f4858; margin-bottom: 5px; }
-img { display: block; max-width: 100%; margin: 0 auto; border: 1px solid #dde4ec; }
+/* 세로로 긴 그림은 높이를 묶는다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
+   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버린다(그림 11·22·26·35·36·40). */
+img { display: block; max-width: 100%; max-height: 145mm; width: auto; height: auto;
+      margin: 0 auto; border: 1px solid #dde4ec; }
 code { font-family: Consolas,'Courier New',monospace; font-size: 9pt;
        background: #f1f4f7; padding: 1px 4px; border-radius: 3px; }
 pre.ascii { font-family: Consolas,'D2Coding','Malgun Gothic',monospace; font-size: 9pt; line-height: 1.5;
