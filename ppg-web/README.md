@@ -17,6 +17,8 @@ CarePong 2차 **손가락 PPG 측정 프론트**. 사용자가 QR로 이 페이�
 
 전체 보고서: [`docs/final_report.md`](../docs/final_report.md) — 이 폴더는 보고서 **§6.3 측정웹(Vercel) + 서버 배포** 에 해당.
 
+**담당.** 측정 설계와 수집·전송 로직(워밍업·카운트다운·품질 점검·전송 규격)은 DA가 만들어 넘겼고, 화면 디자인은 팀에서 받았다. `index.html`의 로직은 판정 서버 쪽 원본(`server/index.html`)을 그대로 옮긴 것이고 화면 전환·링·카운트다운 표시만 새 디자인에 맞췄다(코드 주석).
+
 ```mermaid
 flowchart LR
     A["QR 스캔"] --> B["측정 웹 열림<br/>index.html"]
