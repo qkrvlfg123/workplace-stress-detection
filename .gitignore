@@ -26,3 +26,5 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+# 보고서 PDF 생성 중간 산출물
+docs/final_report.html

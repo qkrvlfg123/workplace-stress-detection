@@ -13,7 +13,7 @@
 
 **브라우저 데모: https://carepong-demo.vercel.app**  ([소스](demo/)) — 타이핑하면 1차 모델이 그 자리에서 과부하 지수를 산출한다. 계산은 전부 브라우저 안에서 일어나고 전송은 없다.
 
-**전체 보고서: [`docs/final_report.md`](docs/final_report.md)** ([PDF](docs/final_report.pdf), 55쪽 · 그림 51장) — 방법론·검증·자동화 전 과정을 8개 파트로 정리한 문서. 아래 각 폴더가 그 파트의 구현. 앱, 백엔드, 수집 서버는 포함하지 않는다.
+**전체 보고서: [`docs/final_report.md`](docs/final_report.md)** ([PDF](docs/final_report.pdf), 62쪽 · 그림 51장) — 방법론·검증·자동화 전 과정을 8개 파트로 정리한 문서. 아래 각 폴더가 그 파트의 구현. 앱, 백엔드, 수집 서버는 포함하지 않는다.
 
 ## 전체 구성
 
@@ -167,7 +167,8 @@ carepong/
 ├── README.md                  이 문서
 ├── docs/
 │   ├── final_report.md        전체 종합 보고서 (그림 51장)
-│   ├── final_report.pdf       같은 내용 PDF 55쪽
+│   ├── final_report.pdf       같은 내용 PDF 62쪽 (make_report_pdf.py 로 생성)
+│   ├── make_report_pdf.py    final_report.md → html → PDF (Chrome print-to-pdf)
 │   ├── figs/                  보고서 그림 51장 + 전체 아키텍처
 │   └── 01~07_*.md             데이터와 변수 · 데이터 점검 · 판단 기록 · 재실행 · 분석 보고서 · 트러블슈팅 · 로컬 재검증
 │
