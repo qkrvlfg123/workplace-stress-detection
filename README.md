@@ -225,13 +225,13 @@ python quickstart/demo/run_demo.py               # 합성 입력으로 두 모�
 python quickstart/tests/check_reproducible.py    # 재실행 결과가 기대값과 같은지 확인
 python quickstart/tests/selftest_mutations.py    # 위 확인의 역방향 시험 (21가지)
 python quickstart/tests/repro_check.py           # 조건(해시 시드·작업 폴더)을 바꿔 두 번 돌려 비교
-python quickstart/tests/repro_check.py --selftest  # 위 비교의 역방향 시험 (3가지)
+python quickstart/tests/repro_check.py --selftest  # 위 비교의 역방향 시험 (5가지)
 
 node demo/selftest.js                            # 브라우저 데모의 이식 일치 검사
 python -m http.server 8000                       # http://127.0.0.1:8000/demo/ 로 데모 열기
 ```
 
-- `repro_check.py`는 `run_demo.py --json`을 **별도 프로세스로 두 번** 돌린다. 두 번째는 `PYTHONHASHSEED`와 작업 폴더를 다르게 준다(스레드 수는 양쪽 1로 고정). 같은 프로세스에서 두 번 부르는 것으로는 실행 조건에 따라 흔들리는 결과를 잡지 못해서다. 조건과 한계, 실행 기록은 [`quickstart/tests/repro_report.md`](quickstart/tests/repro_report.md), 설명은 [docs/04_reproducibility.md](docs/04_reproducibility.md).
+- `repro_check.py`는 `run_demo.py --json`을 **별도 프로세스로 두 번** 돌린다. 두 번째는 `PYTHONHASHSEED`와 작업 폴더를 다르게 준다(스레드 수는 양쪽 1로 고정). 같은 프로세스에서 두 번 부르는 것으로는 실행 조건에 따라 흔들리는 결과를 잡지 못해서다. 조건과 한계, 실행 기록은 [`quickstart/tests/repro_report.md`](quickstart/tests/repro_report.md), 설명은 [docs/04_reproducibility.md](docs/04_reproducibility.md). 역방향 시험 5가지 중 3가지는 조건을 되돌려 놓으면 잡히지 않는 변경이어서, 조건을 바꾸는 것이 실제로 하는 일이 있음을 같이 확인했다.
 - `selftest_mutations.py`는 quickstart 폴더를 임시 폴더로 복사해 21가지로 일부러 바꾸고(모델 계수, 결측 대체값, 단계 컷, RMSSD·pNN50 계산, 피크 검출 기준, 판정 밴드, 개인화 상수, 중복 제거, 기대값 파일) 위 확인이 FAIL 을 내는지 본다. 19가지가 잡히고, 잡히지 않는 2가지(학습·현장검증 스크립트)는 실측 데이터가 있어야 돌아가는 경로여서 근거를 스크립트에 적어 뒀다.
 - 역방향 시험에서 결측 대체값 일부가 한 번도 쓰이지 않는 빈틈이 드러나, 마우스 활동만 보고된 예시를 추가해 16개 대체값이 모두 쓰이도록 했다.
 - 학습과 평가를 다시 돌리려면 SWELL-KW와 MAUS를 각 배포처에서 받아야 한다. 순서는 [docs/04_reproducibility.md](docs/04_reproducibility.md)에 있다.

@@ -14,11 +14,12 @@ BLAS 스레드 수는 양쪽 모두 1로 고정한다 - 스레드 수가 다르�
 재현성과 무관한 차이가 섞인다.
 
 확인 항목
-  1) 실행 A 와 실행 B 의 출력이 바이트 단위로 같다
-  2) 실행 A 의 출력이 커밋된 tests/expected_demo_output.json 과 같다 (허용 오차 1e-6)
+  1) 두 실행 모두 정상 종료한다
+  2) 실행 A 와 실행 B 의 출력이 바이트 단위로 같다
+  3) 실행 A 의 출력이 커밋된 tests/expected_demo_output.json 과 같다 (허용 오차 1e-6)
 
-1) 을 바이트로 보는 이유는 같은 환경 안에서의 일치라 자릿수 하나까지 같아야 하기 때문이고,
-2) 를 허용 오차로 보는 이유는 기대값 파일을 만든 환경(Python 3.14 계열)과 CI 환경(3.12)이
+2) 를 바이트로 보는 이유는 같은 환경 안에서의 일치라 자릿수 하나까지 같아야 하기 때문이고,
+3) 을 허용 오차로 보는 이유는 기대값 파일을 만든 환경(Python 3.14 계열)과 CI 환경(3.12)이
 달라 마지막 자리가 어긋날 수 있기 때문이다. 바이트로 걸면 재현성과 무관한 이유로 미달이 된다.
 
 사용:  python tests/repro_check.py                  확인
@@ -75,27 +76,35 @@ def run_once(demo, extra_env, workdir):
     os.makedirs(workdir, exist_ok=True)
     p = subprocess.run([sys.executable, demo, "--json"], cwd=workdir, env=env,
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    if p.returncode != 0:
-        raise RuntimeError("run_demo 실패:\n" + p.stderr.decode("utf-8", "replace"))
-    return p.stdout.replace(b"\r\n", b"\n")
+    return (p.returncode == 0,
+            p.stdout.replace(b"\r\n", b"\n"),
+            p.stderr.decode("utf-8", "replace").strip())
 
 
 def compare(demo=DEMO, expected=EXPECTED):
     """반환: (항목 목록, 실행별 바이트). 항목은 (이름, 통과 여부)."""
-    outs = {}
+    outs, errs = {}, {}
     with tempfile.TemporaryDirectory(prefix="carepong_repro_") as tmp:
         for name, env, sub in RUNS:
-            outs[name] = run_once(demo, env, os.path.join(tmp, sub))
-    want = json.load(open(expected, encoding="utf-8"))
-    got = json.loads(outs["A"].decode("utf-8"))
-    checks = [
-        ("실행 A 와 실행 B 의 출력이 바이트 단위로 일치", outs["A"] == outs["B"]),
-        ("실행 A 의 출력이 커밋된 기대값 파일과 일치(오차 1e-6)", approx_equal(got, want)),
-    ]
-    return checks, outs
+            ok, out, err = run_once(demo, env, os.path.join(tmp, sub))
+            outs[name], errs[name] = (out if ok else None), err
+    ran = all(outs[n] is not None for n in outs)
+    checks = [("두 실행 모두 정상 종료", ran)]
+    if ran:
+        want = json.load(open(expected, encoding="utf-8"))
+        got = json.loads(outs["A"].decode("utf-8"))
+        checks += [
+            ("실행 A 와 실행 B 의 출력이 바이트 단위로 일치", outs["A"] == outs["B"]),
+            ("실행 A 의 출력이 커밋된 기대값 파일과 일치(오차 1e-6)", approx_equal(got, want)),
+        ]
+    else:
+        checks += [("실행 A 와 실행 B 의 출력이 바이트 단위로 일치", False),
+                   ("실행 A 의 출력이 커밋된 기대값 파일과 일치(오차 1e-6)", False)]
+    return checks, (outs, errs)
 
 
-def write_report(checks, outs):
+def write_report(checks, payload):
+    outs, _errs = payload
     digest = hashlib.sha256(outs["A"]).hexdigest()
     import datetime
     lines = [
@@ -195,10 +204,31 @@ def r03_hash_order(root):
           '            "probe": list({"alpha", "beta", "gamma", "delta", "epsilon", "zeta"})}')
 
 
+def r04_relative_path(root):
+    """예시 파일 경로를 현재 폴더 기준 상대 경로로 바꾼다.
+
+    저장소 폴더에서 돌리면 멀쩡히 통과하고, 다른 폴더에서 돌릴 때만 깨진다.
+    검사를 임시 작업 폴더에서 돌리는 이유가 이것이다.
+    """
+    patch(root, "demo/run_demo.py",
+          'SAMPLES = os.path.join(ROOT, "keyboard_model", "validation_samples.json")',
+          'SAMPLES = os.path.join("keyboard_model", "validation_samples.json")')
+
+
+def r05_cwd_in_output(root):
+    """현재 폴더 이름을 출력에 넣는다 - 두 실행의 작업 폴더를 같게 두면 잡히지 않는다."""
+    patch(root, "demo/run_demo.py",
+          'return {"keyboard": run_keyboard(), "ppg": run_ppg(), "personalize": run_personalize()}',
+          'return {"keyboard": run_keyboard(), "ppg": run_ppg(), "personalize": run_personalize(),\n'
+          '            "cwd_probe": os.path.basename(os.getcwd())}')
+
+
 MUTATIONS = [
     ("R01", "합성 파형 seed 를 매 실행 난수로", r01_random_seed, "실행 A 와 실행 B 의 출력이 바이트 단위로 일치"),
     ("R02", "커밋된 기대값 파일의 지수 +1", r02_expected_file, "실행 A 의 출력이 커밋된 기대값 파일과 일치(오차 1e-6)"),
     ("R03", "집합 순회 순서를 출력에 넣음", r03_hash_order, "실행 A 와 실행 B 의 출력이 바이트 단위로 일치"),
+    ("R04", "예시 파일을 현재 폴더 기준 상대 경로로", r04_relative_path, "두 실행 모두 정상 종료"),
+    ("R05", "현재 폴더 이름을 출력에 넣음", r05_cwd_in_output, "실행 A 와 실행 B 의 출력이 바이트 단위로 일치"),
 ]
 
 
@@ -210,7 +240,7 @@ def selftest():
         for name, ok in base_checks:
             print(("  통과 " if ok else "  미달 ") + name)
         return 1
-    print("  (바꾸지 않은 상태: 2개 항목 모두 통과)\n")
+    print(f"  (바꾸지 않은 상태: {len(base_checks)}개 항목 모두 통과)\n")
     rows, all_ok = [], True
     for code, desc, fn, want_fail in MUTATIONS:
         with tempfile.TemporaryDirectory(prefix="carepong_rev_") as tmp:
@@ -230,7 +260,7 @@ def selftest():
         if not caught:
             print(f"        어긋나야 할 항목: {want_fail}")
             print(f"        실제 미달 항목: {failed or '없음'}")
-    print("\n" + ("역방향 시험 통과: 세 가지 변경이 모두 미달로 잡힌다."
+    print("\n" + (f"역방향 시험 통과: {len(rows)}가지 변경이 모두 미달로 잡힌다."
                   if all_ok else "역방향 시험 실패: 잡히지 않은 변경이 있다."))
     return 0 if all_ok else 1
 
