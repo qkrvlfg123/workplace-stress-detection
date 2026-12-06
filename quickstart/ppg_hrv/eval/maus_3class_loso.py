@@ -48,7 +48,7 @@ print(pd.DataFrame(confusion_matrix(y_true, y_pred), index=names, columns=names)
 print("\nmacro-F1:", round(f1_score(y_true, y_pred, average="macro"), 3))
 print(classification_report(y_true, y_pred, target_names=names, digits=3))
 
-# 3-a) ★핵심: 중(2-back) vs 과(3-back) 만 — HRV로 갈리나?
+# 3-a) ★핵심: 중(2-back) vs 과(3-back) 만 — HRV로 갈리는지 확인
 mask = np.isin(y_true, [1, 2])
 print("\n=== 중 vs 과 (핵심 질문) ===")
 print(pd.DataFrame(confusion_matrix(y_true[mask], y_pred[mask], labels=[1, 2]),
