@@ -251,8 +251,8 @@
     </div>
     <p class="note">
       회색으로 표시된 행은 값이 없어 학습 중앙값으로 대체한 피처다.
-      <strong>SnDoubleClicked·SnDragged 는 배포 수집기가 집계하지 않아 항상 0</strong>이며,
-      데모도 같게 두었다.
+      더블클릭은 연속 좌클릭 0.4초 이내, 드래그는 누른 지점에서 20px 이상 떨어져 떼었을 때로 세며,
+      배포 수집기와 같은 기준이다.
     </p>
   </details>
 </section>
@@ -355,6 +355,9 @@
   <p>
     데모는 창 길이를 압축하고, 마우스 집계 범위가 데스크톱 전체가 아닌 이 페이지로 한정된다.
     그 두 가지를 빼면 계산 경로는 배포본과 같다. 입력·점수는 전송하지도, 저장하지도 않는다.
+    피처 집계 기준은 앱에 동봉된 배포 수집기(<code>collector.exe</code>)를 따랐다.
+    저장소의 <code>keyboard-mouse/collector/carepong.py</code> 는 1차 수집에 쓴 별도 스크립트이고,
+    그쪽은 더블클릭·드래그를 세지 않아 두 값이 항상 0이다.
   </p>
   <p id="repo"></p>
 </footer>
@@ -387,13 +390,19 @@ let cur = fresh(), curEvents = [], winStart = performance.now();
 let windows = [];
 let lastPos = null;
 
+const DOUBLE_CLICK_SEC = 0.4;   // 배포 수집기와 같은 값
+const DRAG_MIN_PX = 20;
+let lastClickT = -9, pressPos = null;
+
 function fresh() {
   return { SnKeyStrokes:0, SnChars:0, SnSpecialKeys:0, SnDirectionKeys:0, SnErrorKeys:0,
            SnShortcutKeys:0, SnSpaces:0, SnMouseAct:0, SnLeftClicked:0, SnRightClicked:0,
            SnDoubleClicked:0, SnWheel:0, SnDragged:0, SnMouseDistance:0 };
 }
 
-/* 수집기(keyboard-mouse/collector/carepong.py)의 분류 규칙을 그대로 따른다. */
+/* 앱에 동봉된 배포 수집기(collector.exe, backend-service/collector/collector.py)의
+   분류 규칙을 따른다. 더블클릭은 연속 좌클릭 0.4초 이내, 드래그는 누른 지점에서
+   20px 이상 떨어져 떼었을 때로 센다. */
 function onKey(ev) {
   const k = ev.key;
   cur.SnKeyStrokes++;
@@ -415,7 +424,22 @@ function mouseEvent() {
 }
 
 addEventListener('keydown', onKey);
-addEventListener('mousedown', (e) => { mouseEvent(); if (e.button === 0) cur.SnLeftClicked++; });
+addEventListener('mousedown', (e) => {
+  mouseEvent();
+  const t = performance.now() / 1000;
+  if (e.button === 0) {
+    cur.SnLeftClicked++;
+    if (t - lastClickT <= DOUBLE_CLICK_SEC) cur.SnDoubleClicked++;
+    lastClickT = t;
+  }
+  pressPos = { x: e.clientX, y: e.clientY };
+});
+addEventListener('mouseup', (e) => {
+  if (pressPos && Math.hypot(e.clientX - pressPos.x, e.clientY - pressPos.y) >= DRAG_MIN_PX) {
+    cur.SnDragged++;
+  }
+  pressPos = null;
+});
 addEventListener('contextmenu', () => { mouseEvent(); cur.SnRightClicked++; });
 addEventListener('wheel', () => { mouseEvent(); cur.SnWheel++; }, { passive: true });
 addEventListener('mousemove', (e) => {

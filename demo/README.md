@@ -31,8 +31,13 @@ python -m http.server 8000        # 저장소 최상위에서
       → 로지스틱 → isotonic 보정(22점) → 지수 0~100 → 컷 50 / 63
 ```
 
-피처 분류 규칙(어떤 키를 무엇으로 세는지)은 `keyboard-mouse/collector/carepong.py` 를 따른다.
-배포 수집기가 집계하지 않는 `SnDoubleClicked` · `SnDragged` 는 데모에서도 항상 0 이다.
+피처 분류 규칙(어떤 키를 무엇으로 세는지)은 앱에 동봉된 배포 수집기
+(`collector.exe`, 팀 저장소 `backend-service/collector/collector.py`)를 따른다.
+더블클릭은 연속 좌클릭 0.4초 이내, 드래그는 누른 지점에서 20px 이상 떨어져 떼었을 때로 센다.
+
+수집기가 두 가지라 구분이 필요하다. 이 저장소의 `keyboard-mouse/collector/carepong.py` 는
+1차 수집에 쓴 별도 GUI 스크립트이고, 그쪽은 `SnDoubleClicked` · `SnDragged` 를 증가시키는
+코드가 없어 두 값이 항상 0 으로 나간다. 배포 수집기는 둘 다 집계한다.
 
 ## 검사
 
