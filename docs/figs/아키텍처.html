@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!-- 전체 아키텍처 그림의 소스. 아래 명령으로 docs/figs/아키텍처.png 를 다시 만든다.
+     chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \n            --window-size=1060,580 --screenshot=아키텍처.png file:///<이 파일의 절대경로>
+     출력 2120x1160. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라진다. -->
+
+<html lang="ko"><head><meta charset="utf-8">
+<title>케어퐁 아키텍처</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1060px;background:#cfe3f4;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#15334f;-webkit-font-smoothing:antialiased}
+.page{padding:14px 16px 12px}
+h1{font-size:21px;font-weight:800;letter-spacing:-.3px}
+.sub{font-size:10.5px;color:#2d5madd;color:#2f5574;margin-top:3px}
+.head{display:flex;justify-content:space-between;align-items:flex-start}
+.legend{font-size:9px;color:#2f5574;text-align:left;line-height:1.75;padding-top:2px}
+.legend i{display:inline-block;width:26px;border-top:1.5px solid #15334f;vertical-align:middle;margin-right:5px}
+.legend i.d{border-top:1.5px dashed #15334f}
+.legend i.g{border-top:1.5px dashed #8a93a0}
+.cols{display:grid;grid-template-columns:234px 1fr 242px;gap:9px;margin-top:11px;align-items:start}
+.col{background:#e8f2fb;border:1px solid #a9c6e0;border-radius:9px;padding:7px}
+.coltitle{font-size:11.5px;font-weight:800;margin:0 0 6px 2px}
+.card{background:#fff;border:1px solid #bcd3e7;border-radius:8px;padding:7px 8px;margin-bottom:7px}
+.card:last-child{margin-bottom:0}
+.ct{font-size:11.5px;font-weight:800;text-align:center;margin-bottom:5px}
+ul{list-style:none}
+li{font-size:9.6px;line-height:1.52;padding-left:8px;text-indent:-8px;color:#20425e}
+li::before{content:"· ";font-weight:700}
+.aws{background:#fff;border:1px solid #bcd3e7;border-radius:8px;padding:6px 7px;margin-bottom:7px}
+.awshead{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.awsbadge{background:#232f3e;color:#fff;font-size:8.5px;font-weight:700;padding:3px 6px;border-radius:4px;letter-spacing:.5px}
+.awstitle{font-size:12px;font-weight:800}
+.flow{display:flex;align-items:stretch;gap:0}
+.alb{flex:0 0 66px;background:#eef5fc;border:1px solid #c3d8ea;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:9.4px;line-height:1.4;font-weight:700;padding:4px 2px}
+.alb span{font-weight:400;font-size:8.6px;color:#4a6880}
+.rows{flex:1;display:flex;flex-direction:column;gap:6px;padding-left:0}
+.row{display:flex;align-items:center}
+.arrow{flex:0 0 74px;position:relative;height:16px;display:flex;align-items:center;justify-content:center}
+.arrow b{position:absolute;top:0;font-size:9px;font-weight:700;white-space:nowrap}
+.arrow .ln{width:100%;border-top:1.4px solid #15334f;position:relative;margin-top:7px}
+.arrow .ln::after{content:"";position:absolute;right:-1px;top:-4px;border-left:6px solid #15334f;border-top:4px solid transparent;border-bottom:4px solid transparent}
+.arrow.dash .ln{border-top:1.4px dashed #15334f}
+.box{flex:1;background:#fff;border:1px solid #bcd3e7;border-radius:8px;overflow:hidden}
+.bh{background:#d3e6f7;font-size:10.6px;font-weight:800;padding:4px 7px}
+.bb{padding:5px 8px}
+.ppg{background:#fff;border:1.5px solid #6ea8d8;border-radius:8px;padding:6px 8px;margin-bottom:7px}
+.ppgh{font-size:11.6px;font-weight:800;margin-bottom:2px}
+.chain{font-size:9.3px;color:#2f5574;margin-bottom:5px;font-weight:700}
+.handoff{background:#f7f8fa;border:1.5px dashed #9aa5b1;border-radius:8px;padding:6px 8px}
+.hh{font-size:11.2px;font-weight:800;color:#4a5560}
+.hh em{font-style:normal;font-size:9.2px;font-weight:700;color:#fff;background:#8a93a0;border-radius:4px;padding:1.5px 5px;margin-left:5px;vertical-align:1px}
+.handoff li{color:#5a6570}
+.handoff li::before{color:#8a93a0}
+.batch{margin-top:9px;background:#fff;border:1px solid #bcd3e7;border-radius:8px;padding:6px 10px;display:flex;gap:12px;align-items:center}
+.bt{font-size:11.2px;font-weight:800;white-space:nowrap}
+.batch ul{flex:1}
+.roles{margin-top:7px;font-size:9.2px;color:#2f5574;line-height:1.6;padding:0 2px}
+.roles b{color:#15334f}
+</style></head><body><div class="page">
+
+<div class="head">
+  <div>
+    <h1>케어퐁(CarePong) AI 서비스 전체 아키텍처</h1>
+    <div class="sub">1차 행동(키보드·마우스) 감지 + 2차 신체(손끝 PPG HRV) 측정 + 공감챗 · 개인화 자동화 파이프라인 ｜ 2026-11-13 서버 구성 기준</div>
+  </div>
+  <div class="legend"><i></i>데이터 흐름<br><i class="d"></i>배치 / 기준선 조회<br><i class="g"></i>운영 미적용(설계·핸드오프)</div>
+</div>
+
+<div class="cols">
+
+  <section class="col">
+    <div class="coltitle">1. 클라이언트 수집 · 측정</div>
+    <div class="card">
+      <div class="ct">데스크톱 앱 (상시)</div>
+      <ul>
+        <li>테스터 PC (Windows)</li>
+        <li>1분마다 활동 지표 수집 (collector.exe)</li>
+        <li>키보드 9개 + 마우스 7개 피처</li>
+        <li>무활동 창(입력 0) 제외</li>
+        <li>HTTPS POST /v1/windows (1분 단위)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">스마트폰 카메라 (이벤트)</div>
+      <ul>
+        <li>과부하 팝업 [예] → QR (하루 2회)</li>
+        <li>1분 손끝 PPG 혈류 측정 (Vercel 측정웹)</li>
+        <li>60초 raw PPG 파형 수집</li>
+        <li>POST /measure → PPG 서버로 직접 전송</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">체크인 &amp; 챗봇 UI</div>
+      <ul>
+        <li>사용자 자가보고(Y/N) + 강도(1~5) 입력</li>
+        <li>공감 챗봇 대화 입력·출력 → POST /v1/chat</li>
+        <li>위기 키워드는 앱이 먼저 차단하고 109·1577-0199 안내 (서버 미전송)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="coltitle">2. 서버 판정 (실시간)</div>
+
+    <div class="aws">
+      <div class="awshead"><span class="awsbadge">aws</span><span class="awstitle">AWS Cloud (서울 리전)</span></div>
+      <div class="flow">
+        <div class="alb">ALB<br>↓<br>EC2 백엔드<span>(FastAPI<br>/ Docker)</span><span>요청 수신</span></div>
+        <div class="rows">
+          <div class="row">
+            <div class="arrow"><b>/v1/windows</b><div class="ln"></div></div>
+            <div class="box">
+              <div class="bh">1차 행동 모델 (ML EC2 · FastAPI :8001)</div>
+              <div class="bb"><ul>
+                <li>백엔드가 kbd_personalize 로 shrinkage 개인화 벡터를 만들어 호출</li>
+                <li>로지스틱 회귀(16피처) + Isotonic 보정</li>
+                <li>과부하 지수 0~100 산출 · Low / Mid / High</li>
+                <li>알람: 최근 30분 중 20분 이상 지수 ≥ 63</li>
+              </ul></div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="arrow"><b>/v1/chat</b><div class="ln"></div></div>
+            <div class="box">
+              <div class="bh">공감챗 (Amazon Bedrock Converse)</div>
+              <div class="bb"><ul>
+                <li>프롬프트 v3 = 공통 지침 + 최근 5턴 맥락({{history}})</li>
+                <li>공감 응답 2문장 이내 생성</li>
+                <li>무의미 입력 선필터는 서버, 대화 원문은 저장·로깅하지 않음</li>
+              </ul></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ppg">
+      <div class="ppgh">PPG 생체 층 (백엔드 미경유)</div>
+      <div class="chain">폰 측정웹 (Vercel) ──POST /measure──▶ PPG 서버 (Render) ──▶ RDS · S3 직결</div>
+      <ul>
+        <li>ppg_pipeline.py — 60초 raw PPG 필터링, 피크 검출, RR 간격, 4피처 산출</li>
+        <li>2차 HRV 모델 — mean_hr · rmssd · sdnn · pnn50, 로지스틱 회귀(MAUS 60s 기반)</li>
+        <li>스트레스 점수 0~100 산출 · 저 &lt; 38.5 · 관찰 · 고 ≥ 65.7</li>
+      </ul>
+    </div>
+
+    <div class="handoff">
+      <div class="hh">감정분류 &amp; 전략 라우팅<em>설계·핸드오프 — 운영 미적용</em></div>
+      <ul>
+        <li>KcELECTRA 6감정 분류 + 확신도(softmax) 반환, POST /classify (FastAPI :8001)</li>
+        <li>2단계 전략 라우팅 — 중립컷 0.42 / 세부컷 0.55 → 감정전략 8개</li>
+        <li>운영 프롬프트에는 {{strategy}} 가 연결되지 않았다. 모델·서빙·프롬프트까지 설계해 서버에 넘긴 단계</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="col">
+    <div class="coltitle">3. 저장 · 배치 · 개인화(Shrinkage)</div>
+    <div class="card">
+      <div class="ct">RDS PostgreSQL</div>
+      <ul>
+        <li>windows (16피처 1분 창)</li>
+        <li>ppg_measure (HRV 측정결과 · status · grade)</li>
+        <li>kbd_personal_baseline (개인 평균·표준편차·n)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">S3 (Storage)</div>
+      <ul>
+        <li>raw/ppg-waveforms/ (원시 파형 json)</li>
+        <li>ppg_measure.s3_key 가 포인터</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="ct">HRV 실시간 조회</div>
+      <ul>
+        <li>hrv_baseline.py</li>
+        <li>ppg_measure 에서 해당 유저의 과거 안정 상태(status ok · grade 저) 측정 n ≥ 5 를 실시간 live 조회</li>
+        <li>w = n / (n + 10) 기반 점진적 개인화 → HRV 모델 반영</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<div class="batch">
+  <div class="bt">야간 배치 자동화<br>(하루 1회 04:00 · kbd_baseline.py)</div>
+  <ul>
+    <li>RDS windows 를 훑어 사용자별 평균·표준편차·n 을 일간 갱신 → kbd_personal_baseline 테이블에 upsert</li>
+    <li>shrinkage z-score 적용: μ_eff = w · 개인 + (1 − w) · 전체, w = n / (n + 300)</li>
+  </ul>
+</div>
+
+<div class="roles">
+  <b>담당 구분</b> ｜ <b>DA(박혜윤):</b> 1차 행동 모델 · shrinkage 개인화와 야간 배치 · 2차 HRV 모델과 측정웹 · 공감챗 프롬프트 설계 · 감정분류 모델 　<b>팀:</b> 데스크톱 앱 · collector.exe · 백엔드 API · ALB · AWS 인프라 · Bedrock 연동
+</div>
+
+</div></body></html>
