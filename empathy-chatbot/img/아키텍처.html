@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- 시스템 아키텍처 그림의 소스. 아래 명령으로 empathy-chatbot/img/아키텍처.png 를 다시 만든다.
+     chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \n            --window-size=940,637 --screenshot=아키텍처.png file:///<이 파일의 절대경로>
+     출력 1880x1274. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라진다. -->
+
+<html lang="ko"><head><meta charset="utf-8"><title>공감챗봇 아키텍처</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:940px;background:#fff;font-family:'Malgun Gothic','맑은 고딕',sans-serif;color:#1f2933;-webkit-font-smoothing:antialiased}
+.page{padding:26px 30px 22px}
+h1{font-size:23px;font-weight:800;letter-spacing:-.4px}
+.sub{font-size:11.5px;color:#6b7784;margin-top:5px}
+.band{margin-top:20px}
+.bandhead{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.bandhead .t{font-size:13px;font-weight:800}
+.tag{font-size:9.5px;font-weight:700;color:#fff;background:#2f6f4f;border-radius:4px;padding:2px 7px}
+.tag.off{background:#8a93a0}
+.bandhead .d{flex:1;border-top:1px solid #e3e7ec;margin-left:4px}
+.flow{display:flex;align-items:stretch;gap:0}
+.node{flex:1;border:1.5px solid #cfd6de;border-radius:11px;padding:11px 12px;background:#fff}
+.node.blue{border-color:#2563c9}
+.node.green{border-color:#1a8f6a}
+.node.gray{border-color:#b8c0ca;border-style:dashed;background:#fafbfc}
+.nk{font-size:10px;font-weight:800;color:#2563c9;text-align:center;margin-bottom:2px}
+.nk.g{color:#1a8f6a}
+.nk.m{color:#8a93a0}
+.nt{font-size:13px;font-weight:800;text-align:center}
+.ns{font-size:10.3px;color:#6b7784;text-align:center;margin-top:2px}
+.hr{border-top:1px solid #e3e7ec;margin:8px 0 7px}
+ul{list-style:none}
+li{font-size:10.3px;line-height:1.55;padding-left:9px;text-indent:-9px;color:#3c4752}
+li::before{content:"· ";font-weight:700;color:#9aa5b1}
+li b{color:#1f2933}
+.mono{font-family:Consolas,'Courier New',monospace;font-size:10px}
+.conn{flex:0 0 118px;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 4px}
+.conn .lab{font-size:10px;font-weight:700;color:#3c4752;white-space:nowrap;margin-bottom:3px}
+.conn .lab2{font-size:9.6px;color:#6b7784;white-space:nowrap;margin-top:4px}
+.ln{width:100%;height:0;border-top:1.6px solid #6b7784;position:relative}
+.ln::after{content:"";position:absolute;right:-1px;top:-4.5px;border-left:7px solid #6b7784;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+.ln.back::after{right:auto;left:-1px;border-left:0;border-right:7px solid #6b7784}
+.ln.dash{border-top-style:dashed}
+.vgap{height:7px}
+.fallback{margin-top:9px;border:1.3px dashed #cfd6de;border-radius:9px;padding:7px 11px;font-size:10.3px;color:#3c4752;background:#fcfcfd}
+.fallback b{color:#1f2933}
+.grayband .nt,.grayband .ns,.grayband li,.grayband li b{color:#7b8591}
+.grayband li::before{color:#b8c0ca}
+.note{margin-top:18px;font-size:10.6px;line-height:1.72;color:#3c4752;border-top:1px solid #e3e7ec;padding-top:11px}
+.note b{color:#1f2933}
+</style></head><body><div class="page">
+
+<h1>케어퐁 공감챗봇 · 시스템 아키텍처</h1>
+<div class="sub">앱 · 백엔드 · LLM 연결과 데이터 흐름 ｜ 운영 경로와 설계·핸드오프 경로를 나눠 표시 ｜ 2026-11-13 서버 구성 기준</div>
+
+<div class="band">
+  <div class="bandhead"><span class="t">운영 경로</span><span class="tag">실제 동작</span><span class="d"></span></div>
+  <div class="flow">
+    <div class="node">
+      <div class="nt">사용자</div>
+      <div class="ns">Electron 데스크톱 앱</div>
+      <div class="hr"></div>
+      <ul>
+        <li><b>위기 키워드는 앱이 먼저 차단</b>하고 상담 전화(109, 1577-0199)를 안내 — 서버로 보내지 않음</li>
+        <li>최근 대화는 앱 로컬에만 보관, 24시간 뒤 삭제</li>
+      </ul>
+    </div>
+    <div class="conn">
+      <div class="lab">요청 POST /v1/chat</div>
+      <div class="ln"></div>
+      <div class="lab2">message + history(최대 5턴)</div>
+      <div class="vgap"></div>
+      <div class="ln back"></div>
+      <div class="lab2">응답 (2문장 이내)</div>
+    </div>
+    <div class="node">
+      <div class="nt">Backend EC2</div>
+      <div class="ns">FastAPI · ALB 뒤</div>
+      <div class="hr"></div>
+      <ul>
+        <li><b>① 무의미 입력 선필터</b> — 통과 못 하면 Bedrock을 부르지 않고 고정 안내문</li>
+        <li><b>② 하루 상한 30회</b> — 과금 캡</li>
+        <li>대화 원문은 저장·로깅하지 않음</li>
+      </ul>
+    </div>
+    <div class="conn">
+      <div class="lab">Converse (프롬프트 ARN)</div>
+      <div class="ln"></div>
+      <div class="lab2">{{history}} · {{user_message}}</div>
+      <div class="vgap"></div>
+      <div class="ln back"></div>
+      <div class="lab2">답변 텍스트</div>
+    </div>
+    <div class="node green">
+      <div class="nk g">LLM</div>
+      <div class="nt">Amazon Bedrock</div>
+      <div class="ns">Prompt Management · Claude Haiku</div>
+      <div class="hr"></div>
+      <ul>
+        <li><b>프롬프트 v3</b> = 공통 지침 + 최근 5턴 맥락</li>
+        <li>프롬프트 본문·모델·temperature는 콘솔에 있고 서버는 ARN만 안다</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fallback"><b>실패 시</b> — 서버가 503·502·429를 주면 앱이 규칙 기반 응답(<span class="mono">replyEmpathy</span>)으로 폴백한다. 사용자에게는 끊김이 없다.</div>
+</div>
+
+<div class="band grayband">
+  <div class="bandhead"><span class="t" style="color:#7b8591">감정분류 경로</span><span class="tag off">설계 · 핸드오프 — 운영 미적용</span><span class="d"></span></div>
+  <div class="flow">
+    <div class="node gray">
+      <div class="nk m">① 분류</div>
+      <div class="nt">감정 분류기</div>
+      <div class="ns">ML EC2 · FastAPI <span class="mono">POST /classify</span></div>
+      <div class="hr"></div>
+      <ul>
+        <li>KcELECTRA · CPU 추론</li>
+        <li>6감정 + 확신도(softmax) 반환</li>
+        <li>모델 파일은 S3 아티팩트(<span class="mono">emotion_model.zip</span>)로 버전 관리</li>
+      </ul>
+    </div>
+    <div class="conn">
+      <div class="lab" style="color:#8a93a0">감정 · 확률</div>
+      <div class="ln dash" style="border-color:#b8c0ca"></div>
+    </div>
+    <div class="node gray">
+      <div class="nk m">② 라우팅</div>
+      <div class="nt">전략 선택 (if / else)</div>
+      <div class="ns">학습이 아니라 규칙</div>
+      <div class="hr"></div>
+      <ul>
+        <li>중립컷 0.42 미만 → 중립</li>
+        <li>기쁨 → 긍정 / 부정이고 0.55 이상 → 해당 감정</li>
+        <li>그 외 → 통용. 전략 문구 8개</li>
+      </ul>
+    </div>
+    <div class="conn">
+      <div class="lab" style="color:#8a93a0">전략 문구</div>
+      <div class="ln dash" style="border-color:#b8c0ca"></div>
+      <div class="lab2" style="color:#9aa5b1">프롬프트 {{strategy}} 자리</div>
+    </div>
+    <div class="node gray">
+      <div class="nk m">③ 생성</div>
+      <div class="nt">Bedrock 프롬프트</div>
+      <div class="ns">{{strategy}} + {{history}} + {{user_message}}</div>
+      <div class="hr"></div>
+      <ul>
+        <li>감정에 맞는 전략으로 공감 답변 생성</li>
+        <li><b>운영 프롬프트에는 {{strategy}}가 연결되지 않았다</b></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>적용 범위.</b> 분류기 학습·서빙 코드, 임계값 튜닝, 전략 문구 8개, 프롬프트 v3를 설계해 서버에 넘긴 단계까지다. 운영된 공감챗은 위 <b>운영 경로</b>대로 돌았고, 백엔드가 <span class="mono">필터 → 분류 → 라우팅 → LLM</span> 순으로 오케스트레이션하는 감정분류 경로는 적용되지 않았다(팀 백엔드 <span class="mono">services/bedrock.py</span>가 채우는 프롬프트 변수는 <span class="mono">{{user_message}}</span>·<span class="mono">{{history}}</span> 둘뿐).<br>
+  <b>분류기를 Bedrock에 올리지 않은 이유.</b> 분류는 생성 아키텍처가 아니라 Bedrock에 올릴 수 없다. 그래서 분류는 EC2 FastAPI, 생성은 Bedrock API로 나눴다.<br>
+  <b>담당.</b> 분류 모델 · 서빙 코드 · 라우팅 규칙 · 프롬프트는 DA(박혜윤), 앱 · 백엔드 API · ALB · Bedrock 연동은 팀.
+</div>
+
+</div></body></html>
