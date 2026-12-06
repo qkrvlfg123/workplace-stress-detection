@@ -15,12 +15,15 @@
 | `03_association_structure.py` | 상관 히트맵·상호정보량(MI)·PCA 구조 | §2.4 비선형 연관·다중공선성·구조 분석 |
 | `verify_staged_auc.py` | 단계별 AUC **독립 검증**(30분 0.548≈0.55 · 개인화 재현) | §3.3 단계별 성능 재현 |
 | `recheck_local.py` | DB 없이 보관 CSV만으로 **재검증** — 중복 구조·중복분 동일성·라벨 단계·개인화 달성도·유의성 | [docs/07_recheck.md](../../docs/07_recheck.md) |
+| `verify_baseline_anchor.py` | 개인 기준선을 **전체 평균 / 아침 앵커 / 저활동 하위** 로 바꿔 비교 — shrinkage 가중치 고정, 짝지은 부트스트랩 | [docs/07_recheck.md](../../docs/07_recheck.md) 7.10 |
 | `make_fig13.py` | 그림 13(중복 버그 탐지) 생성 — 좌우 패널 출처를 원본 추출본으로 통일 | [docs/07_recheck.md](../../docs/07_recheck.md) 7.2 |
 | `athena/` | Athena 데이터 품질 교차검증(중복·품질플래그·사용자별) | §3.1.1 Athena 검증 |
 
 > `verify_staged_auc.py`는 보고서 fig5/§3.3 수치를 스냅샷(6기·30분 기준)에서 직접 재현해 확인하는 **검증 코드**다.
 >
 > `recheck_local.py`는 Athena·RDS를 내린 뒤 보관 CSV만으로 같은 수치를 다시 계산한다. 경로를 인자로 준다.
+>
+> `verify_baseline_anchor.py`는 아침 체크인을 저부하 앵커로 쓰려던 설계(판단기록 F8)가 실제로 나은지 확인한다. 결과는 전체 평균 0.649 · 아침 앵커 0.571 로 **현재 구현이 낫다**(짝지은 차이 +0.073 [+0.005 ~ +0.146], p = 0.031). 경로를 인자로 준다.
 > ```
 > python recheck_local.py --windows-raw raw.csv --self-reports sr.csv \
 >                         --windows-snap snap.csv --baseline base.csv
