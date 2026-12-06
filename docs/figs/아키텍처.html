@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- 전체 아키텍처 그림의 소스. 아래 명령으로 docs/figs/아키텍처.png 를 다시 만든다.
-     chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \n            --window-size=1060,597 --screenshot=아키텍처.png file:///<이 파일의 절대경로>
-     출력 2120x1194. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라진다. -->
+     chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \n            --window-size=1060,621 --screenshot=아키텍처.png file:///<이 파일의 절대경로>
+     출력 2120x1242. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라진다. -->
 
 <html lang="ko"><head><meta charset="utf-8">
 <title>케어퐁 아키텍처</title>
@@ -55,6 +55,11 @@ li::before{content:"· ";font-weight:700}
 .batch ul{flex:1}
 .roles{margin-top:7px;font-size:9.2px;color:#2f5574;line-height:1.6;padding:0 2px}
 .roles b{color:#15334f}
+.da{border-color:#15466b !important;border-width:2px !important}
+.da.part{border-width:1.5px !important}
+.badge{display:inline-block;font-size:8.6px;font-weight:700;color:#fff;background:#15466b;border-radius:4px;padding:1.5px 5px;margin-left:5px;vertical-align:1px;letter-spacing:.2px}
+.badge.o{background:#fff;color:#15466b;border:1px solid #15466b;padding:.5px 4px}
+.legend em.sw{display:inline-block;width:22px;height:11px;border:2px solid #15466b;border-radius:3px;vertical-align:-1px;margin-right:4px}
 </style></head><body><div class="page">
 
 <div class="head">
@@ -62,7 +67,7 @@ li::before{content:"· ";font-weight:700}
     <h1>케어퐁(CarePong) AI 서비스 전체 아키텍처</h1>
     <div class="sub">1차 행동(키보드·마우스) 감지 + 2차 신체(손끝 PPG HRV) 측정 + 공감챗 · 개인화 자동화 파이프라인 ｜ 2026-11-13 서버 구성 기준</div>
   </div>
-  <div class="legend"><i></i>데이터 흐름<br><i class="d"></i>배치 / 기준선 조회<br><i class="g"></i>운영 미적용(설계·핸드오프)</div>
+  <div class="legend"><i></i>데이터 흐름<br><i class="d"></i>배치 / 기준선 조회<br><i class="g"></i>운영 미적용(설계·핸드오프)<br><em class="sw"></em>진한 테두리 · <b>DA</b> = 직접 설계·구현</div>
 </div>
 
 <div class="cols">
@@ -79,8 +84,8 @@ li::before{content:"· ";font-weight:700}
         <li>HTTPS POST /v1/windows (1분 단위)</li>
       </ul>
     </div>
-    <div class="card">
-      <div class="ct">스마트폰 카메라 (이벤트)</div>
+    <div class="card da part">
+      <div class="ct">스마트폰 카메라 (이벤트)<span class="badge o">DA 측정웹 설계</span></div>
       <ul>
         <li>과부하 팝업 [예] → QR (하루 2회)</li>
         <li>1분 손끝 PPG 혈류 측정 (Vercel 측정웹)</li>
@@ -108,8 +113,8 @@ li::before{content:"· ";font-weight:700}
         <div class="rows">
           <div class="row">
             <div class="arrow"><b>/v1/windows</b><div class="ln"></div></div>
-            <div class="box">
-              <div class="bh">1차 행동 모델 (ML EC2 · FastAPI :8001)</div>
+            <div class="box da">
+              <div class="bh">1차 행동 모델 (ML EC2 · FastAPI :8001)<span class="badge">DA</span></div>
               <div class="bb"><ul>
                 <li>백엔드가 kbd_personalize 로 shrinkage 개인화 벡터를 만들어 호출</li>
                 <li>로지스틱 회귀(16피처) + Isotonic 보정</li>
@@ -120,8 +125,8 @@ li::before{content:"· ";font-weight:700}
           </div>
           <div class="row">
             <div class="arrow"><b>/v1/chat</b><div class="ln"></div></div>
-            <div class="box">
-              <div class="bh">공감챗 (Amazon Bedrock Converse)</div>
+            <div class="box da part">
+              <div class="bh">공감챗 (Amazon Bedrock Converse)<span class="badge o">DA 프롬프트</span></div>
               <div class="bb"><ul>
                 <li>프롬프트 v3 = 공통 지침 + 최근 5턴 맥락({{history}})</li>
                 <li>공감 응답 2문장 이내 생성</li>
@@ -133,8 +138,8 @@ li::before{content:"· ";font-weight:700}
       </div>
     </div>
 
-    <div class="ppg">
-      <div class="ppgh">PPG 생체 층 (백엔드 미경유)</div>
+    <div class="ppg da">
+      <div class="ppgh">PPG 생체 층 (백엔드 미경유)<span class="badge">DA</span></div>
       <div class="chain">폰 측정웹 (Vercel) ──POST /measure──▶ PPG 서버 (Render) ──▶ RDS · S3 직결</div>
       <ul>
         <li>ppg_pipeline.py — 60초 raw PPG 필터링, 피크 검출, RR 간격, 4피처 산출</li>
@@ -144,7 +149,7 @@ li::before{content:"· ";font-weight:700}
     </div>
 
     <div class="handoff">
-      <div class="hh">감정분류 &amp; 전략 라우팅<em>설계·핸드오프 — 운영 미적용</em></div>
+      <div class="hh">감정분류 &amp; 전략 라우팅<span class="badge">DA</span><em>설계·핸드오프 — 운영 미적용</em></div>
       <ul>
         <li>KcELECTRA 6감정 분류 + 확신도(softmax) 반환, POST /classify (FastAPI :8001)</li>
         <li>2단계 전략 라우팅 — 중립컷 0.42 / 세부컷 0.55 → 감정전략 8개</li>
@@ -170,8 +175,8 @@ li::before{content:"· ";font-weight:700}
         <li>ppg_measure.s3_key 가 포인터</li>
       </ul>
     </div>
-    <div class="card">
-      <div class="ct">HRV 실시간 조회</div>
+    <div class="card da">
+      <div class="ct">HRV 실시간 조회<span class="badge">DA</span></div>
       <ul>
         <li>hrv_baseline.py</li>
         <li>ppg_measure 에서 해당 유저의 과거 안정 상태(status ok · grade 저) 측정 n ≥ 5 를 실시간 live 조회</li>
@@ -181,8 +186,8 @@ li::before{content:"· ";font-weight:700}
   </section>
 </div>
 
-<div class="batch">
-  <div class="bt">야간 배치 자동화<br>(하루 1회 04:00 · kbd_baseline.py)</div>
+<div class="batch da">
+  <div class="bt">야간 배치 자동화<span class="badge">DA</span><br>(하루 1회 04:00 · kbd_baseline.py)</div>
   <ul>
     <li>RDS windows 를 훑어 사용자별 평균·표준편차·n 을 일간 갱신 → kbd_personal_baseline 테이블에 upsert</li>
     <li>shrinkage z-score 적용: μ_eff = w · 개인 + (1 − w) · 전체, w = n / (n + 300)</li>
