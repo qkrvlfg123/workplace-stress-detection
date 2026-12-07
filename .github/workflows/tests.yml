@@ -26,6 +26,10 @@ jobs:
         run: python quickstart/tests/repro_check.py
       - name: 재실행 일치 검사의 역방향 시험
         run: python quickstart/tests/repro_check.py --selftest
+      - name: 문서 수치와 모델 파일 대조
+        run: python quickstart/tests/check_doc_numbers.py
+      - name: 문서 수치 대조의 역방향 시험
+        run: python quickstart/tests/check_doc_numbers.py --selftest
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
