@@ -13,7 +13,7 @@
 
 그림 소스는 [`img/아키텍처.html`](img/아키텍처.html)이고, 파일 맨 위 주석의 명령으로 PNG를 다시 만든다.
 
-**운영 경로(실제 동작).** 앱이 위기 키워드를 먼저 거르고 `POST /v1/chat`으로 메시지와 최근 5턴을 보낸다. 백엔드가 무의미 입력을 선필터한 뒤 Bedrock 프롬프트 v3(공통 지침 + 최근 5턴 맥락)를 Converse로 호출한다. 대화 원문은 서버에 저장·로깅하지 않고, 서버가 5xx를 주면 앱이 규칙 기반 응답으로 폴백한다. 모델은 **Claude Haiku 4.5**(서울 리전 `ap-northeast-2`, 교차 리전), 프롬프트는 Bedrock Prompt Management의 `carepong-empathy-v1`이다 — 팀 백엔드 저장소 [`docs/api-changelog.md`](https://github.com/asiae-girls-2026/backend-service/blob/main/docs/api-changelog.md) 2026-10-14 항목과 [`docs/archive/bedrock-chat-status_20261013.md`](https://github.com/asiae-girls-2026/backend-service/blob/main/docs/archive/bedrock-chat-status_20261013.md)에 기록돼 있다.
+**운영 경로(실제 동작).** 앱이 위기 키워드를 먼저 거르고 `POST /v1/chat`으로 메시지와 최근 5턴을 보낸다. 백엔드가 무의미 입력을 선필터한 뒤 Bedrock 프롬프트 v3(공통 지침 + 최근 5턴 맥락)를 Converse로 호출한다. 대화 원문은 서버에 저장·로깅하지 않고, 서버가 5xx를 주면 앱이 규칙 기반 응답으로 폴백한다. 모델은 **Claude Haiku 4.5**(서울 리전 `ap-northeast-2`, 교차 리전), 프롬프트는 Bedrock Prompt Management의 `carepong-empathy-v1` — 팀 백엔드 저장소 [`docs/api-changelog.md`](https://github.com/asiae-girls-2026/backend-service/blob/main/docs/api-changelog.md) 2026-10-14 항목과 [`docs/archive/bedrock-chat-status_20261013.md`](https://github.com/asiae-girls-2026/backend-service/blob/main/docs/archive/bedrock-chat-status_20261013.md)에 기록돼 있다.
 
 **감정분류 경로(설계·핸드오프, 운영 미적용).** 아래 세 가지를 만들어 서버에 넘긴 단계까지다.
 
@@ -21,7 +21,7 @@
 - **라우팅(if/else)** — 분류 결과(감정·확률)로 어떤 프롬프트 전략을 쓸지 결정.
 - **LLM(Bedrock)** — 공통 프롬프트 + 선택된 전략 + 최근 대화 + 사용자 메시지로 공감 답변 생성.
 
-> 분류기는 **감정만 판정**한다. 재학습이 아니라 순수 규칙(라우팅)이 프롬프트를 고른다. 다만 전략을 끼우는 `{{strategy}}` 변수가 운영 프롬프트에 연결되지 않았다 — 팀 백엔드 `services/bedrock.py`가 채우는 변수는 `{{user_message}}`·`{{history}}` 둘뿐이다. 아래 처리 알고리즘 그림의 "1차 = 분류기 없이 Bedrock 프롬프트 1장"이 운영된 구성이다.
+> 분류기는 **감정만 판정**한다. 재학습이 아니라 순수 규칙(라우팅)이 프롬프트를 고른다. 다만 전략을 끼우는 `{{strategy}}` 변수가 운영 프롬프트에 연결되지 않았다 — 팀 백엔드 `services/bedrock.py`가 채우는 변수는 `{{user_message}}`·`{{history}}` 둘뿐. 아래 처리 알고리즘 그림의 "1차 = 분류기 없이 Bedrock 프롬프트 1장"이 운영된 구성.
 
 ### 처리 알고리즘
 
