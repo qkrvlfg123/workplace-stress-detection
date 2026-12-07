@@ -241,18 +241,64 @@ python -m http.server 8000                       # http://127.0.0.1:8000/demo/ �
 
 ## 서비스 나머지 코드
 
-이 저장소는 데이터 분석·모델 파트. 데스크톱 앱·백엔드·랜딩 사이트는 팀 조직 저장소에 있다.
+이 저장소는 데이터 분석·모델 파트. 데스크톱 앱·백엔드·랜딩 사이트는 팀 조직 저장소에 있고,
+**네 저장소 모두 공개라 그대로 내려받아 볼 수 있다**
+([공개 저장소 목록](https://github.com/orgs/asiae-girls-2026/repositories?q=visibility%3Apublic+archived%3Afalse), 2026-12-07 확인).
 
-| 저장소 | 내용 |
+| 저장소 | 내용 | 언어 |
+|---|---|---|
+| [asiae-girls-2026/carepong-app](https://github.com/asiae-girls-2026/carepong-app) | 데스크톱 앱 (Electron) | TypeScript |
+| [asiae-girls-2026/backend-service](https://github.com/asiae-girls-2026/backend-service) | API 서버·Lambda·ETL | Python |
+| [asiae-girls-2026/carepong-site](https://github.com/asiae-girls-2026/carepong-site) | 랜딩·다운로드 사이트 ([carepong.vercel.app](https://carepong.vercel.app)) | HTML |
+| [asiae-girls-2026/carepong-releases](https://github.com/asiae-girls-2026/carepong-releases) | 설치 파일 배포 | — |
+
+**서비스 운영은 끝났다.** 지금 받아서 보면 어디까지 되는지는 아래와 같다.
+
+| 항목 | 지금 상태 |
 |---|---|
-| [asiae-girls-2026/carepong-app](https://github.com/asiae-girls-2026/carepong-app) | 데스크톱 앱 (Electron) |
-| [asiae-girls-2026/backend-service](https://github.com/asiae-girls-2026/backend-service) | API 서버·Lambda·ETL |
-| [asiae-girls-2026/carepong-site](https://github.com/asiae-girls-2026/carepong-site) | 랜딩 사이트 |
-| [asiae-girls-2026/carepong-releases](https://github.com/asiae-girls-2026/carepong-releases) | 설치 파일 배포 |
-
-서비스 운영은 끝났다. 설치 파일은 받을 수 있지만 **API 서버와 PPG 서버가 내려가 있어 현재는 동작하지 않는다**
-(2026-12-06 확인: API 503, PPG 서버 무응답). 모델이 실제로 도는 모습은 [https://carepong-demo.vercel.app](https://carepong-demo.vercel.app) 에서 확인할 수 있다.
+| 랜딩 사이트 | 뜬다. Windows 설치 파일(v0.3.1)도 그대로 내려받힌다 (2026-12-07 확인) |
+| 앱 화면·펫·완화 흐름 | 프론트 디자인과 전체 구성은 들어 있다 — 화면과 흐름을 보는 용도 |
+| 측정값 저장·서버 판정 | **안 된다.** API 서버와 PPG 서버가 내려가 있어 수집도 저장도 되지 않고, 서버에서 도는 판정·개인화도 멈춰 있다 (2026-12-06 확인: API 503, PPG 서버 무응답) |
+| 모델이 도는 모습 | [carepong-demo.vercel.app](https://carepong-demo.vercel.app) — 1차 행동 모델이 브라우저 안에서 계산하므로 서버 없이도 돈다 |
 
 ## 라이선스
 
 코드는 MIT. 데이터셋은 각 배포처의 조건을 따른다.
+
+## 참고 문헌
+
+이 저장소의 수치·기준값이 기대고 있는 자료. 전체 보고서([`docs/final_report.md`](docs/final_report.md)) 의
+참고문헌 절과 같은 목록이고, 어디에 쓰였는지를 함께 적었다.
+
+**데이터셋**
+
+| 자료 | 쓰인 곳 |
+|---|---|
+| Koldijk, S., Sappelli, M., Verberne, S., Neerincx, M., Kraaij, W. (2014). The SWELL Knowledge Work Dataset for Stress and User Modeling Research. *ICMI '14*. | 1차 행동 모델 학습·평가 (AUC 0.63) |
+| Beh, W.-K., Wu, Y.-H. (2021). MAUS: A Dataset for Mental Workload Assessment on N-back Task Using Wearable Sensor. *IEEE DataPort*. | 2차 HRV 모델 학습·평가 (AUC 0.722), 손가락 PPG 채택 근거 |
+| Schmidt, P., Reiss, A., Duerichen, R., Marberger, C., Van Laerhoven, K. (2018). Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection. *ICMI '18*. | 생체신호 채널의 성능 상한 비교 기준 |
+| AI 허브 「공감형 대화」 말뭉치 (dataSetSn=71305). | 감정분류 모델 학습 — 28,638 세션 / 약 221,000 발화 |
+| beomi/KcELECTRA-base-v2022. | 감정분류 사전학습 모델 (ROC-AUC 0.9301, klue/bert-base 0.9255 대비) |
+
+**설계 근거 문헌**
+
+| 자료 | 쓰인 곳 |
+|---|---|
+| Karasek, R. (1979). Job Demands, Job Decision Latitude, and Mental Strain. *ASQ*. | 과부하를 스트레스의 상류 원인으로 둔 2층 구조 |
+| Lazarus, R., Folkman, S. (1984). *Stress, Appraisal, and Coping*. | 과부하\~스트레스 연결의 개인차(해석) → 개인화 설계 |
+| Hart, S., Staveland, L. (1988). Development of NASA-TLX. | 작업부하 측정 관점과 자가보고 항목 |
+| Trejo, L., Kubitz, K., Rosipal, R., Kochavi, R., Montgomery, L. (2015). EEG-Based Estimation and Classification of Mental Fatigue. *PLOS ONE*. | 집계 구간 30분과 알람 지속성 룰의 초기값 |
+| Elgendi, M. (2016). Optimal Signal Quality Index for Photoplethysmogram Signals. *Bioengineering*. | PPG 품질 게이트 설계 |
+| Shaffer, F., Ginsberg, J. P. (2017). An Overview of Heart Rate Variability Metrics and Norms. *Frontiers in Public Health*. | HRV 피처(RMSSD·SDNN·pNN50) 선정과 기준 범위 |
+| Fitzpatrick, K., Darcy, A., Vierhile, M. (2017). Delivering Cognitive Behavior Therapy to Young Adults with Woebot. *JMIR Mental Health*. | 공감 챗봇의 개입 형식 |
+| Liu, S. 외 (2021). Towards Emotional Support Dialog Systems. *ACL*. | 공감 대화 전략 라우팅 설계 |
+
+**문제 정의에 쓴 통계** — 팀 발표자료(`케어퐁_발표_ver0.4`) 의 문제 정의 슬라이드에서 가져온 값이고,
+이 저장소에서 재계산한 수치가 아니다([배경](#배경)).
+
+| 자료 | 쓰인 곳 |
+|---|---|
+| 질병관리청, 국민건강통계 (2024). | 성인 스트레스 인지율 25.9% |
+| 잡코리아 직장인 설문 (2024, 342명). | 직장인 번아웃 경험률 69% |
+| 질병관리청, 국민건강영양조사 (2023). | 성인 하루 평균 좌식 시간 9시간 |
+| Business of Apps (2023) · Airship. | 헬스 앱 30일 유지율 3\~8%, 14일 내 이탈 88% |
