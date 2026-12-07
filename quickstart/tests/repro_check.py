@@ -157,7 +157,7 @@ def write_report(checks, payload):
         "",
         "- 실측 데이터로 하는 학습·평가는 여기서 돌리지 않는다. 합성 입력 경로만 본다.",
         "- 다른 파이썬 버전이나 다른 numpy/scipy 버전 사이의 일치는 보지 않는다.",
-        "  `requirements.txt` 의 고정 버전을 설치한 같은 기계 안에서의 일치다.",
+        "  `requirements.txt` 의 고정 버전을 설치한 같은 기계 안에서의 일치.",
         "- 검사 자체가 무엇을 잡는지는 `python tests/repro_check.py --selftest` 로 확인한다.",
         "",
     ]
