@@ -189,13 +189,16 @@ keyboard-mouse/
 ├── collector/
 │   ├── carepong.py                   # 1차 수집기 (키·마우스 1분 집계 + 자가보고)
 │   └── stress_model.json             # 판정용 (= model_v1.json)
-├── notebooks/                        # 학습·검증 노트북
-│   ├── 01_train_v1_model.ipynb       # 공통 모델 → model_v1.json
-│   ├── 02_train_v2_personal.ipynb    # 개인화 실험
-│   ├── 03_data_validation.ipynb      # 결측·이상치·상관·VIF
-│   ├── 04_methodology_validation.ipynb # LOSO·Nested CV
-│   ├── 05_model_explain.ipynb        # 로지스틱 계수·해석
-│   └── 06_finger_ppg_parse.ipynb     # 손가락 PPG HRV (2차용, MAUS)
+├── notebooks/
+│   └── 01_train_v1_model.ipynb       # 공통 모델 학습 → model_v1.json
+├── analysis/                         # 분석·검증 스크립트
+│   ├── 01_eda_preprocess.py          # 결측·이상치·상관·VIF
+│   ├── 02_group_comparison_rhythm.py # 상태별 리듬 지표 비교
+│   ├── 03_association_structure.py   # 피처-라벨 연관 구조
+│   ├── verify_staged_auc.py          # 단계별 LOSO AUC (1분 → 30분 → 개인화)
+│   ├── verify_scale_personalization.py # 개인화 shrinkage 검증
+│   ├── verify_baseline_anchor.py     # 개인 기준선 정의 검증
+│   └── recheck_local.py              # 보관 파일로 다시 계산해 문서 수치와 대조
 ├── reports/                          # 설계 단계 보고서
 └── docs/
     ├── final_report.md               # 전체 종합 보고서 (기준 문서)
