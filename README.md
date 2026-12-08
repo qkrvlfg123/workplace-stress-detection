@@ -13,6 +13,16 @@
 
 **브라우저 데모: https://carepong-demo.vercel.app**  ([소스](demo/)) — 타이핑하면 1차 모델이 그 자리에서 과부하 지수를 산출한다. 계산은 전부 브라우저 안에서 일어나고 전송은 없다.
 
+### 실제 서비스 배포 및 클라이언트 다운로드 (CarePong)
+
+| | |
+|---|---|
+| 클라이언트 내려받기 | https://github.com/asiae-girls-2026/carepong-releases |
+| 백엔드 서비스 문서 | https://github.com/asiae-girls-2026/backend-service/blob/main/README.ko.md |
+
+클라우드 운영 서버는 종료되었으나, 클라이언트에 내장된 로직으로 기본 기능과 스트레스 판정은
+그대로 동작한다.
+
 **전체 보고서: [`docs/final_report.md`](docs/final_report.md)** ([PDF](docs/final_report.pdf), 57쪽 · 그림 51장) — 방법론·검증·자동화 전 과정을 8개 파트로 정리한 문서. 아래 각 폴더가 그 파트의 구현. 앱, 백엔드, 수집 서버는 포함하지 않는다.
 
 ## 전체 구성
