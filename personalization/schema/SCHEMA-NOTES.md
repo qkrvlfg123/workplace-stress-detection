@@ -26,7 +26,7 @@
 ## 키보드 기준선 테이블 — ⚠ 결정 필요 (회의 안건)
 - **기존 설계**(carepong_baseline.sql): `user_baseline(user_id,n,stats jsonb,updated_at)` + `global_baseline(id,n,stats jsonb)` — stats = {피처:{mean,std,sum,sumsq}}.
 - **이 패키지**: `kbd_personal_baseline` + `kbd_global_seed` (mean_json/std_json 분리).
-- 둘 다 같은 개념. **기존 테이블 재사용을 원하면** kbd_baseline.py(쓰기)·kbd_personalize.py(읽기)의 테이블명·stats 구조만 거기 맞추면 된다. 어느 쪽으로 통일할지 회의에서 정하면 반영.
+- 둘 다 같은 개념이다. **기존 테이블 재사용을 원하면** kbd_baseline.py(쓰기)·kbd_personalize.py(읽기)의 테이블명·stats 구조만 거기 맞추면 된다. 어느 쪽으로 통일할지 회의에서 정하면 반영.
 
 ## 하드코딩된 값 — 근거 & 상태 (감사)
 배포 전 "근거 없이 박힌 값" 점검 결과. 발표/리뷰 방어용.

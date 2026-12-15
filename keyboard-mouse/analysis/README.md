@@ -3,7 +3,7 @@
 전체 보고서([`docs/final_report.md`](../../docs/final_report.md))의 **1차 모델 통계·검증·구조 분석**을 재현하는 스크립트 모음. 각 스크립트가 만드는 그림이 보고서의 해당 절 근거이며, 보고서에 실린 판본은 [`docs/figs/`](../../docs/figs)에 있다.
 
 ## 데이터 취급
-- 테스터 **수집 원본 데이터(`nb_analysis/windows.csv`, `self_reports.csv` 등)는 커밋하지 않는다.** 건강 관련 기록이기 때문.
+- 테스터 **수집 원본 데이터(`nb_analysis/windows.csv`, `self_reports.csv` 등)는 커밋하지 않는다.** 건강 관련 기록이기 때문이다.
 - 스크립트는 로컬에 `nb_analysis/` 폴더(원본 CSV)가 있을 때 실행된다. 원본은 팀 비공개 저장소·RDS에서 받는다.
 - 커밋되는 것은 **코드뿐**. 그림은 실행할 때 로컬에 생성되고, 보고서용 판본만 `docs/figs/`에 들어 있다.
 

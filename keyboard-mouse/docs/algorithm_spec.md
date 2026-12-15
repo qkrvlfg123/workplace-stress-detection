@@ -27,7 +27,7 @@
 
 - 과부하가 1순위이고, 과부하가 없을 때만 고정 시간이 보충으로 뜬다.
 
-**📎 근거** 직장 맥락 경험표집(EMA)은 하루 3\~5회가 표준이며, 측정 1회가 늘 때마다 순응률이 약 1%p 하락한다. 5회 전후가 순응률과 커버리지의 균형점. [<u>Ji et al., Compliance in mobile EMA (JMIR 2024)</u>](https://www.jmir.org/2024/1/e50992) · [<u>직장 스트레스→부하 연관 (PMC10141747)</u>](https://pmc.ncbi.nlm.nih.gov/articles/PMC10141747/)
+**📎 근거** 직장 맥락 경험표집(EMA)은 하루 3\~5회가 표준이며, 측정 1회가 늘 때마다 순응률이 약 1%p 하락한다. 5회 전후가 순응률과 커버리지의 균형점이다. [<u>Ji et al., Compliance in mobile EMA (JMIR 2024)</u>](https://www.jmir.org/2024/1/e50992) · [<u>직장 스트레스→부하 연관 (PMC10141747)</u>](https://pmc.ncbi.nlm.nih.gov/articles/PMC10141747/)
 
 **1.2 팝업 간격 — 1시간 텀 (회색지대)**
 
