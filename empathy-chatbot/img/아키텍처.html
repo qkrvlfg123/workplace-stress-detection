@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- 시스템 아키텍처 그림의 소스. 아래 명령으로 empathy-chatbot/img/아키텍처.png 를 다시 만든다.
+<!-- 시스템 아키텍처 그림의 소스. 아래 명령으로 empathy-chatbot/img/아키텍처.png 를 다시 만듭니다.
      chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \n            --window-size=940,637 --screenshot=아키텍처.png file:///<이 파일의 절대경로>
-     출력 1880x1274. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라진다. -->
+     출력 1880x1274. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라집니다. -->
 
 <html lang="ko"><head><meta charset="utf-8"><title>공감챗봇 아키텍처</title>
 <style>
@@ -100,7 +100,7 @@ li b{color:#1f2933}
       </ul>
     </div>
   </div>
-  <div class="fallback"><b>실패 시</b> — 서버가 503·502·429를 주면 앱이 규칙 기반 응답(<span class="mono">replyEmpathy</span>)으로 폴백한다. 사용자에게는 끊김이 없다.</div>
+  <div class="fallback"><b>실패 시</b> — 서버가 503·502·429를 주면 앱이 규칙 기반 응답(<span class="mono">replyEmpathy</span>)으로 폴백합니다. 사용자에게는 끊김이 없습니다.</div>
 </div>
 
 <div class="band grayband">
@@ -144,15 +144,15 @@ li b{color:#1f2933}
       <div class="hr"></div>
       <ul>
         <li>감정에 맞는 전략으로 공감 답변 생성</li>
-        <li><b>운영 프롬프트에는 {{strategy}}가 연결되지 않았다</b></li>
+        <li><b>운영 프롬프트에는 {{strategy}}가 연결되지 않았습니다</b></li>
       </ul>
     </div>
   </div>
 </div>
 
 <div class="note">
-  <b>적용 범위.</b> 분류기 학습·서빙 코드, 임계값 튜닝, 전략 문구 8개, 프롬프트 v3를 설계해 서버에 넘긴 단계까지다. 운영된 공감챗은 위 <b>운영 경로</b>대로 돌았고, 백엔드가 <span class="mono">필터 → 분류 → 라우팅 → LLM</span> 순으로 오케스트레이션하는 감정분류 경로는 적용되지 않았다(팀 백엔드 <span class="mono">services/bedrock.py</span>가 채우는 프롬프트 변수는 <span class="mono">{{user_message}}</span>·<span class="mono">{{history}}</span> 둘뿐).<br>
-  <b>분류기를 Bedrock에 올리지 않은 이유.</b> 분류는 생성 아키텍처가 아니라 Bedrock에 올릴 수 없다. 그래서 분류는 EC2 FastAPI, 생성은 Bedrock API로 나눴다.<br>
+  <b>적용 범위.</b> 분류기 학습·서빙 코드, 임계값 튜닝, 전략 문구 8개, 프롬프트 v3를 설계해 서버에 넘긴 단계까지입니다. 운영된 공감챗은 위 <b>운영 경로</b>대로 돌았고, 백엔드가 <span class="mono">필터 → 분류 → 라우팅 → LLM</span> 순으로 오케스트레이션하는 감정분류 경로는 적용되지 않았습니다(팀 백엔드 <span class="mono">services/bedrock.py</span>가 채우는 프롬프트 변수는 <span class="mono">{{user_message}}</span>·<span class="mono">{{history}}</span> 둘뿐).<br>
+  <b>분류기를 Bedrock에 올리지 않은 이유.</b> 분류는 생성 아키텍처가 아니라 Bedrock에 올릴 수 없습니다. 그래서 분류는 EC2 FastAPI, 생성은 Bedrock API로 나눴습니다.<br>
   <b>담당.</b> 분류 모델 · 서빙 코드 · 라우팅 규칙 · 프롬프트는 DA(박혜윤), 앱 · 백엔드 API · ALB · Bedrock 연동은 팀.
 </div>
 

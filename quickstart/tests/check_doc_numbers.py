@@ -8,17 +8,17 @@
 왜 따로 있는가에 해당하는 설명
 ------------------------------
 check_reproducible.py 와 demo/selftest.js 는 계수·컷이 파이썬과 자바스크립트 사이에서
-같은 값을 내는지를 본다. 두 쪽이 같이 틀리면 잡지 못하고, 문서에 적어 둔 수치는
-아예 보지 않는다. 그래서 README 와 model.js 머리글의 숫자를 model_v1.json 에서
-직접 꺼내 맞춘다. 2026-12-06 에 수치를 하나씩 틀리게 바꿔 보니 기존 검사 3개가
-피처 수·isotonic 점수·컷 두 개를 모두 놓쳤다.
+같은 값을 내는지를 봅니다. 두 쪽이 같이 틀리면 잡지 못하고, 문서에 적어 둔 수치는
+아예 보지 않습니다. 그래서 README 와 model.js 머리글의 숫자를 model_v1.json 에서
+직접 꺼내 맞춥니다. 2026-12-06 에 수치를 하나씩 틀리게 바꿔 보니 기존 검사 3개가
+피처 수·isotonic 점수·컷 두 개를 모두 놓쳤습니다.
 
 대조하지 않는 수치
 ------------------
 실사용 수집 LOSO AUC(0.48·0.62·0.649), SWELL AUC 0.63, MAUS AUC 0.722, 표본 수
-(25·22·31명)는 원자료가 저장소에 없어 재계산할 수 없다. 공개 데이터셋은 재배포
-제한이 있고, 서비스 테스터 수집분은 건강정보라 넣지 않는다. 이 값들은 보고서의
-기록이며 코드 산출물이 아니다.
+(25·22·31명)는 원자료가 저장소에 없어 재계산할 수 없습니다. 공개 데이터셋은 재배포
+제한이 있고, 서비스 테스터 수집분은 건강정보라 넣지 않습니다. 이 값들은 보고서의
+기록이며 코드 산출물이 아닙니다.
 """
 import json
 import os
@@ -39,28 +39,28 @@ def ok(cond, msg):
 
 
 def pick(text, before, after, label):
-    """before 와 after 사이의 숫자를 꺼낸다. 없거나 여러 번이면 실패로 남긴다."""
+    """before 와 after 사이의 숫자를 꺼냅니다. 없거나 여러 번이면 실패로 남깁니다."""
     n = text.count(before)
     if n != 1:
-        fails.append(f"{label}: '{before}' 가 {n}번 나온다(1번이어야 한다)")
+        fails.append(f"{label}: '{before}' 가 {n}번 나옵니다(1번이어야 합니다)")
         return None
     tail = text.split(before, 1)[1]
     if after not in tail:
-        fails.append(f"{label}: '{before}' 뒤에서 '{after}' 를 찾지 못했다")
+        fails.append(f"{label}: '{before}' 뒤에서 '{after}' 를 찾지 못했습니다")
         return None
     raw = tail.split(after, 1)[0].strip()
     try:
         return int(raw)
     except ValueError:
-        fails.append(f"{label}: '{raw}' 를 정수로 읽지 못했다")
+        fails.append(f"{label}: '{raw}' 를 정수로 읽지 못했습니다")
         return None
 
 
 def pick_before(text, after, label):
-    """after 표식 바로 앞에 붙은 숫자를 꺼낸다. 앞쪽에 쓸 고유한 표식이 없을 때 쓴다."""
+    """after 표식 바로 앞에 붙은 숫자를 꺼냅니다. 앞쪽에 쓸 고유한 표식이 없을 때 씁니다."""
     n = text.count(after)
     if n != 1:
-        fails.append(f"{label}: '{after}' 가 {n}번 나온다(1번이어야 한다)")
+        fails.append(f"{label}: '{after}' 가 {n}번 나옵니다(1번이어야 합니다)")
         return None
     digits = ""
     for ch in reversed(text.split(after, 1)[0]):
@@ -69,7 +69,7 @@ def pick_before(text, after, label):
         else:
             break
     if not digits:
-        fails.append(f"{label}: '{after}' 앞에 숫자가 없다")
+        fails.append(f"{label}: '{after}' 앞에 숫자가 없습니다")
         return None
     return int(digits)
 
@@ -88,13 +88,13 @@ def main(selftest=False):
     cut_r = m["cut_report"]
     cut_i = m["cut_intervene"]
 
-    # 모델 파일 안의 길이가 서로 맞는지. 문서를 맞추기 전에 기준 자체를 확인한다.
+    # 모델 파일 안의 길이가 서로 맞는지. 문서를 맞추기 전에 기준 자체를 확인합니다.
     for key in ("impute_median", "scaler_mean", "scaler_scale", "coef"):
         ok(len(m[key]) == n_feat,
            f"model_v1.json: {key} 길이 {len(m[key])} != 피처 수 {n_feat}")
     ok(len(m["iso_y"]) == n_iso,
        f"model_v1.json: iso_y 길이 {len(m['iso_y'])} != iso_x 길이 {n_iso}")
-    ok(cut_r < cut_i, f"model_v1.json: 관찰 컷 {cut_r} 이 개입 컷 {cut_i} 보다 크다")
+    ok(cut_r < cut_i, f"model_v1.json: 관찰 컷 {cut_r} 이 개입 컷 {cut_i} 보다 큽니다")
 
     demo = read("demo/README.md")
     v = pick_before(demo, "피처 → 결측 중앙값 대체", "데모 README 피처 수")
@@ -127,7 +127,7 @@ def main(selftest=False):
 
 
 def selftest():
-    """문서 숫자를 하나씩 틀리게 바꿔 이 검사가 실패로 끝나는지 본다."""
+    """문서 숫자를 하나씩 틀리게 바꿔 이 검사가 실패로 끝나는지 봅니다."""
     import subprocess
     import tempfile
     import shutil

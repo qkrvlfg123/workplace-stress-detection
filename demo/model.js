@@ -1,9 +1,9 @@
 // 1차 행동 모델(키보드·마우스) — 브라우저·Node 공용 추론 모듈
 //
-// keyboard-mouse/models/model_v1.json 에서 자동 생성한 상수를 그대로 쓴다.
-// 계산 경로는 quickstart/keyboard_model/predict.py 와 같다.
+// keyboard-mouse/models/model_v1.json 에서 자동 생성한 상수를 그대로 씁니다.
+// 계산 경로는 quickstart/keyboard_model/predict.py 와 같습니다.
 //   16피처 → 결측 중앙값 대체 → 표준화 → 로지스틱 → isotonic 보정 → 지수 0~100
-// 손으로 옮긴 값이 아니라 생성값이므로 모델 파일과 어긋날 수 없다.
+// 손으로 옮긴 값이 아니라 생성값이므로 모델 파일과 어긋날 수 없습니다.
 
 export const MODEL = {
   "features": [
@@ -153,7 +153,7 @@ export const FEATURES = MODEL.features;
 export const CUT_OBSERVE = MODEL.cut_report;      // 50
 export const CUT_INTERVENE = MODEL.cut_intervene; // 63
 
-/** isotonic 단조 보간 — predict.py _isotonic 과 같다. */
+/** isotonic 단조 보간 — predict.py _isotonic 과 같습니다. */
 export function isotonic(p) {
   const X = MODEL.iso_x, Y = MODEL.iso_y;
   if (p <= X[0]) return Y[0];
@@ -168,9 +168,9 @@ export function isotonic(p) {
 }
 
 /**
- * shrinkage 개인화 — quickstart/keyboard_model/personalize.py 와 같다.
+ * shrinkage 개인화 — quickstart/keyboard_model/personalize.py 와 같습니다.
  * mu_eff = w * 개인평균 + (1 - w) * 전체평균,  w = n / (n + k)
- * 중심만 개인 쪽으로 옮기고 스케일은 전체 공통 표준편차를 쓴다.
+ * 중심만 개인 쪽으로 옮기고 스케일은 전체 공통 표준편차를 씁니다.
  */
 export const DEFAULT_K = 300;
 export function shrinkWeight(n, k = DEFAULT_K) {
@@ -178,9 +178,9 @@ export function shrinkWeight(n, k = DEFAULT_K) {
 }
 
 /**
- * 지수 산출. features 는 {피처명: 값} 이고 빠진 값은 학습 중앙값으로 대체한다.
- * personal 을 주면 그 사용자의 평소 평균 쪽으로 중심을 옮긴 뒤 판정한다.
- * 활동이 0인 창(키+마우스 합 0)은 판정하지 않고 null 을 돌려준다.
+ * 지수 산출. features 는 {피처명: 값} 이고 빠진 값은 학습 중앙값으로 대체합니다.
+ * personal 을 주면 그 사용자의 평소 평균 쪽으로 중심을 옮긴 뒤 판정합니다.
+ * 활동이 0인 창(키+마우스 합 0)은 판정하지 않고 null 을 돌려줍니다.
  */
 export function predict(features, personal = null, n = 0, k = DEFAULT_K) {
   const thresholds = { report: CUT_OBSERVE, intervene: CUT_INTERVENE };
@@ -205,7 +205,7 @@ export function predict(features, personal = null, n = 0, k = DEFAULT_K) {
     }
     const scale = MODEL.scaler_scale[i];
     if (!scale) { contrib.push({ name, z: 0, contrib: 0 }); return; }
-    // 개인화를 끄면 mu 는 전체 평균이므로 predict.py 와 완전히 같은 경로가 된다.
+    // 개인화를 끄면 mu 는 전체 평균이므로 predict.py 와 완전히 같은 경로가 됩니다.
     const pm = personal && personal[name] !== undefined ? personal[name] : MODEL.scaler_mean[i];
     const mu = w * pm + (1 - w) * MODEL.scaler_mean[i];
     const zi = (v - mu) / scale;

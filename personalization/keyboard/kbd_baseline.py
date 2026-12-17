@@ -78,7 +78,7 @@ def _db():
 # ── 실사용자 필터 ──────────────────────────────────────────────────
 # 자동화 테스트 제외 = 실제 규칙 windows.session_id LIKE 'ses_smoke_%' (SQL에서 거름).
 # 품질이상(중복 과다) 계정은 user_id 프리픽스로 추가 제외.
-# 실제 값은 환경변수로 주입한다. 쉼표로 여러 개를 줄 수 있다.
+# 실제 값은 환경변수로 주입합니다. 쉼표로 여러 개를 줄 수 있습니다.
 #   예) QUALITY_EXCLUDE_PREFIX=abcd1234,efgh5678
 QUALITY_EXCLUDE_PREFIX = tuple(
     p.strip() for p in os.environ.get("QUALITY_EXCLUDE_PREFIX", "").split(",") if p.strip()

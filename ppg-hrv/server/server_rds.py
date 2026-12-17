@@ -5,7 +5,7 @@ server_rds.py — 손가락 PPG 수집·판정 서버 (FastAPI · RDS + S3 저�
 - POST /measure : 원파형 → HRV → 판정(저/관찰/고) → RDS·S3 저장
 - GET  /health  : 모델·DB·S3 설정 상태
 - GET  /docs    : Swagger UI (자동 생성)
-server_sheet.py와 계산·판정은 같고, 저장만 다르다.
+server_sheet.py와 계산·판정은 같고, 저장만 다릅니다.
   · 원파형 → S3  raw/ppg-waveforms/<user_id>/<measurement_id>.json  (process_ppg 전에 put)
   · 결과 1행 → RDS(PostgreSQL) ppg_measure  (HRV 12종 + 품질지표 + 판정 + s3_key)
 규격: docs/2차_모델입출력규격_HRV.md
@@ -53,7 +53,7 @@ DB_CONF = {k: os.environ.get(f"DB_{k.upper()}", "").strip()
            for k in ("host", "port", "name", "user", "password")}
 S3_BUCKET = os.environ.get("PPG_S3_BUCKET", "").strip()
 S3_PREFIX = "raw/ppg-waveforms"
-ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "").strip().rstrip("/")   # 측정웹 주소. 하드코딩하지 않는다
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "").strip().rstrip("/")   # 측정웹 주소. 하드코딩하지 않습니다
 
 # ── 입력 검증 (측정웹과 같은 ID 규칙 · 메모리 폭주 방지) ──
 ID_RE = re.compile(r"CP-[0-9A-F]{8}")        # CarePong 회원번호: CP- + 16진수 대문자 8자리 (앱이 randomBytes(4) 발급, 예: CP-0A1B2C3D)
@@ -122,7 +122,7 @@ def _ox(v):
 
 app = FastAPI(title="CarePong PPG(HRV) Stress Server", version="v5")
 # CORS: 측정웹 주소만 허용 (브라우저 요청만 막음 — 직접 호출 차단은 토큰 인증 TODO, README 참고)
-# ALLOWED_ORIGIN 미설정이면 허용 목록이 비어 브라우저 요청이 전부 차단된다 → 배포 시 환경변수로 넣는다
+# ALLOWED_ORIGIN 미설정이면 허용 목록이 비어 브라우저 요청이 전부 차단됩니다 → 배포 시 환경변수로 넣습니다
 app.add_middleware(CORSMiddleware, allow_origins=[ALLOWED_ORIGIN] if ALLOWED_ORIGIN else [],
                    allow_methods=["GET", "POST"],
                    allow_headers=["Content-Type", "ngrok-skip-browser-warning"])

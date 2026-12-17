@@ -2,16 +2,16 @@
 
 문제
 ----
-케어퐁은 스트레스 확인 팝업을 세 방식으로 띄웠다.
+케어퐁은 스트레스 확인 팝업을 세 방식으로 띄웠습니다.
   morning  아침 기준선 수집용
   random   무작위 시점
   spike    과부하 감지 시점
 
 보고서(docs/05_report.md)에서 spike 쪽 "예" 응답 비율이 random 보다 높았는데,
 spike 는 활동이 많을 때만 뜨므로 "트리거 방식의 효과"와 "그 순간 바빴다는 사실"이
-섞여 있다. 무작위 배정 실험이 아니므로 단순 비교로는 전자를 분리할 수 없다.
+섞여 있습니다. 무작위 배정 실험이 아니므로 단순 비교로는 전자를 분리할 수 없습니다.
 
-이 스크립트는 관찰데이터에서 교란을 보정해 트리거 방식의 효과를 추정한다.
+이 스크립트는 관찰데이터에서 교란을 보정해 트리거 방식의 효과를 추정합니다.
 
 설계
 ----
@@ -27,7 +27,7 @@ spike 는 활동이 많을 때만 뜨므로 "트리거 방식의 효과"와 "그
 
 출력
 ----
-results/ 폴더에 집계 표만 저장한다. 개별 레코드는 저장하지 않는다.
+results/ 폴더에 집계 표만 저장합니다. 개별 레코드는 저장하지 않습니다.
   01_group_summary.csv       트리거별 응답 수와 "예" 비율
   02_balance_smd.csv         보정 전후 공변량 SMD
   03_effect_estimates.csv    보정 전/IPTW/층화 추정치와 신뢰구간
@@ -40,7 +40,7 @@ results/ 폴더에 집계 표만 저장한다. 개별 레코드는 저장하지 
       --self-reports path/to/self_reports_YYYYMMDDHHMM.csv \
       [--users path/to/users_YYYYMMDDHHMM.csv] [--out results] [--seed 42]
 
-입력 데이터는 실사용자 기록이라 저장소에 포함하지 않는다.
+입력 데이터는 실사용자 기록이라 저장소에 포함하지 않습니다.
 """
 
 from __future__ import annotations
@@ -76,7 +76,7 @@ def load_data(windows_path: Path, reports_path: Path) -> pd.DataFrame:
     usecols = ["window_id", "user_id", "window_start", "activity_zero", "features"]
     windows = pd.read_csv(windows_path, encoding="utf-8-sig", usecols=usecols)
 
-    # 창 중복 제거 — 같은 window_id 가 여러 번 전송된 기록이 있다(보고서 4.1)
+    # 창 중복 제거 — 같은 window_id 가 여러 번 전송된 기록이 있습니다(보고서 4.1)
     windows = windows.drop_duplicates(subset="window_id", keep="first")
 
     feats = windows["features"].apply(_parse_features)
@@ -105,7 +105,7 @@ def add_user_baseline(df: pd.DataFrame) -> pd.DataFrame:
     """사용자별 기준선 — 본인을 제외한 평균("예" 성향, 평균 타이핑량).
 
     자신의 결과값을 교란 변수에 넣으면 결과를 설명 변수로 쓰는 셈이 되므로
-    leave-one-out 방식으로 계산한다.
+    leave-one-out 방식으로 계산합니다.
     """
     g = df.groupby("user_id")["y"]
     df["user_yes_rate_loo"] = (g.transform("sum") - df["y"]) / (g.transform("count") - 1).replace(0, np.nan)
@@ -131,7 +131,7 @@ def smd(a: np.ndarray, b: np.ndarray, wa=None, wb=None) -> float:
 
 
 def cluster_bootstrap_ci(df: pd.DataFrame, estimator, n_boot: int = 2000, seed: int = SEED):
-    """사용자 단위 재표집 신뢰구간. 같은 사용자의 응답은 서로 독립이 아니다."""
+    """사용자 단위 재표집 신뢰구간. 같은 사용자의 응답은 서로 독립이 아닙니다."""
     rng = np.random.default_rng(seed)
     users = df["user_id"].unique()
     vals = []

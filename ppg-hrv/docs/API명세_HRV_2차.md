@@ -4,10 +4,10 @@
 > 구현 코드: `server/server_rds.py` (FastAPI) · 모델: `model/ppg_stress_base_maus_60s.pkl` (v5, 4피처·60초)
 > 폰은 원파형만 보내고 **계산·판정·저장은 전부 서버.**
 >
-> **경로 접두어:** 백엔드 API 규칙상 모든 엔드포인트에 **`/v1/`** 접두어가 붙는다 (예: `POST /v1/measure`). 아래 예시는 논리 경로로 쓰되, 실제 배포는 `/v1/…`. (측정웹은 서버 주소 확정 시 경로까지 내가 맞춘다)
+> **경로 접두어:** 백엔드 API 규칙상 모든 엔드포인트에 **`/v1/`** 접두어가 붙습니다 (예: `POST /v1/measure`). 아래 예시는 논리 경로로 쓰되, 실제 배포는 `/v1/…`. (측정웹은 서버 주소 확정 시 경로까지 내가 맞춥니다)
 > **배포:** 도메인 구매 불필요 — **Render 등 무료 HTTPS 호스팅**이면 충분. 호스팅이 발급한 주소(`<PPG_SERVER_URL>`)만 공유하면 측정웹에 연결.
 >
-> 이 문서의 `<S3_BUCKET>`·`<PPG_SERVER_URL>`·`<MEASURE_WEB_URL>`은 자리표시자. **실제 값은 환경변수로 주입한다**(`PPG_S3_BUCKET`·`ALLOWED_ORIGIN`, 측정웹은 `window.PPG_SERVER_URL`). `CP-0A1B2C3D`은 회원번호 예시.
+> 이 문서의 `<S3_BUCKET>`·`<PPG_SERVER_URL>`·`<MEASURE_WEB_URL>`은 자리표시자. **실제 값은 환경변수로 주입합니다**(`PPG_S3_BUCKET`·`ALLOWED_ORIGIN`, 측정웹은 `window.PPG_SERVER_URL`). `CP-0A1B2C3D`은 회원번호 예시.
 
 ---
 
@@ -42,8 +42,8 @@
 }
 ```
 
-> 측정웹(`index.html`)이 보내는 그대로. `self_ox`·`self_level`은 QR의 `sr_ox`·`sr_lv`에서, `session_id`는 QR의 `session`에서 온다.
-> **`session_id`:** 실시간 연동(2-C)을 쓸 때만 필요. 이 값으로 "어느 앱에 결과를 줄지" 매칭 → 여러 사람이 동시에 재도 안 섞인다. 없으면 저장·판정은 정상 동작(실시간 통지만 생략).
+> 측정웹(`index.html`)이 보내는 그대로. `self_ox`·`self_level`은 QR의 `sr_ox`·`sr_lv`에서, `session_id`는 QR의 `session`에서 옵니다.
+> **`session_id`:** 실시간 연동(2-C)을 쓸 때만 필요. 이 값으로 "어느 앱에 결과를 줄지" 매칭 → 여러 사람이 동시에 재도 안 섞입니다. 없으면 저장·판정은 정상 동작(실시간 통지만 생략).
 
 ### 응답 — `application/json` (HTTP 200)
 
@@ -58,7 +58,7 @@
   "used_reference": "personal"  // personal | coldstart
 }
 ```
-> `grade`는 서버 내부 등급(저/관찰/고) — **API 값은 그대로.** 측정웹 화면 표시만: **낮음(초록) / 중간(주황) / 높음(빨강)** + 스트레스 점수. (백엔드는 저/관찰/고로 주면 된다)
+> `grade`는 서버 내부 등급(저/관찰/고) — **API 값은 그대로.** 측정웹 화면 표시만: **낮음(초록) / 중간(주황) / 높음(빨강)** + 스트레스 점수. (백엔드는 저/관찰/고로 주면 됩니다)
 
 **품질 부족(재측정 필요):**
 ```json
@@ -77,7 +77,7 @@
 
 ## 2-B. `GET /v1/latest` — 완료 감지 (폴링)
 
-> 폰(측정웹)과 데스크탑 앱은 직접 통신 안 한다. 앱이 서버에 **최신 결과를 물어봐(폴링)** 완료를 감지 → 명상/호흡 전환.
+> 폰(측정웹)과 데스크탑 앱은 직접 통신 안 합니다. 앱이 서버에 **최신 결과를 물어봐(폴링)** 완료를 감지 → 명상/호흡 전환.
 
 ### 요청
 ```
@@ -109,13 +109,13 @@ ORDER BY timestamp DESC LIMIT 1;
 
 ## 2-C. `GET /v1/events` — 완료 실시간 푸시 (SSE, 추천)
 
-> 폴링(2-B)은 사실상 "몇 초마다 새로고침". **SSE**는 서버가 측정 끝나는 **그 순간** 앱에 1번 push → 새로고침·지연 없다. "완료 알림"만 필요하므로 WebSocket(양방향)까진 불필요.
+> 폴링(2-B)은 사실상 "몇 초마다 새로고침". **SSE**는 서버가 측정 끝나는 **그 순간** 앱에 1번 push → 새로고침·지연 없습니다. "완료 알림"만 필요하므로 WebSocket(양방향)까진 불필요.
 
 ### 요청
 ```
 GET /v1/events?session_id=a1b2-...     // Accept: text/event-stream
 ```
-- 앱이 QR 띄우면서 이 연결을 열어 둔다(대기). 서버는 그 `session_id`의 측정이 끝나면 결과를 push하고 연결 종료.
+- 앱이 QR 띄우면서 이 연결을 열어 둡니다(대기). 서버는 그 `session_id`의 측정이 끝나면 결과를 push하고 연결 종료.
 
 ### 응답 — `text/event-stream`
 ```
@@ -125,7 +125,7 @@ data: {"id":"a1b2c3d4e5f6","status":"ok","score":52,"grade":"관찰","verdict":"
 - 측정 전까진 연결 유지(필요시 `: keepalive` 주석 핑). 완료 1건 push 후 close.
 
 ### 세션 수명
-- `session_id`는 **앱이 QR 만들 때 발급**(uuid) → QR `?session=`에 심는다 → 폰이 `/measure`에 그대로 전달.
+- `session_id`는 **앱이 QR 만들 때 발급**(uuid) → QR `?session=`에 심습니다 → 폰이 `/measure`에 그대로 전달.
 - **만료 5\~10분**: 지나거나 결과를 받으면 세션 종료 → **묵은 QR·중복 매칭 방지.**
 
 ---
@@ -140,7 +140,7 @@ data: {"id":"a1b2c3d4e5f6","status":"ok","score":52,"grade":"관찰","verdict":"
 ⑤ 앱: 받는 즉시 명상/호흡 화면 전환 (+점수 표시)
 ⑥ 타임아웃(2~3분)·세션만료(5~10분): 안내 후 정리
 ```
-- **동시 측정 안전:** QR마다 고유 session → 여러 명이 동시에·같은 사람이 두 번 재도 각 측정이 자기 세션으로 1:1 매칭(안 섞인다).
+- **동시 측정 안전:** QR마다 고유 session → 여러 명이 동시에·같은 사람이 두 번 재도 각 측정이 자기 세션으로 1:1 매칭(안 섞입니다).
 - **측정웹 변경:** QR의 `session` 읽어 `/measure`에 전달 1곳(측정웹 담당이 반영).
 
 ---
@@ -190,7 +190,7 @@ s3://<S3_BUCKET>/raw/ppg-waveforms/<user_id>/<measurement_id>.json
 ## 7. ⚠️ 배포 시 주의
 
 1. **HTTPS 필수** — 측정웹이 https라 서버가 http면 브라우저가 차단(혼합콘텐츠). → **Render 등 무료 https 호스팅이면 자동 충족(도메인 구매 불필요).** AWS EC2 직접이면 ALB/Nginx+인증서 또는 Cloudflare Tunnel.
-2. **CORS 주소** — `ALLOWED_ORIGIN`을 **측정웹 주소**(`<MEASURE_WEB_URL>`)로 반드시 설정. 비었거나 안 맞으면 브라우저가 POST 차단(저장 안 된다).
+2. **CORS 주소** — `ALLOWED_ORIGIN`을 **측정웹 주소**(`<MEASURE_WEB_URL>`)로 반드시 설정. 비었거나 안 맞으면 브라우저가 POST 차단(저장 안 됩니다).
 3. **서버 분리** — PPG(가벼움, numpy/scipy/sklearn \~300MB·RAM \~250MB)와 공감챗봇(`/classify`, torch+모델 RAM 1.2\~1.4GB)은 **다른 인스턴스에.** 같은 박스(1GB)에 몰면 OOM.
 4. **Python 3.11+** — pkl이 scikit-learn 1.8.0 저장(버전 고정). 핀: `scikit-learn==1.8.0`, `numpy==2.5.4`, `scipy==1.18.1`.
 5. **토큰 인증은 TODO** — 현재 보호는 CORS뿐. `/measure`·`/latest`는 아이디/세션만 알면 호출 가능 → 추후 토큰 인증.

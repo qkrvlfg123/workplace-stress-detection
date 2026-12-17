@@ -5,21 +5,21 @@ ppg_pipeline.py
 
 역할(전체 설계 기준):
   브라우저(PPG 웹)가 카메라 30~60초를 찍어 '프레임별 평균 픽셀값 = raw PPG 파형(1D)' +
-  fps 를 서버로 넘긴다. 이 모듈은 그 파형을 받아 다음을 수행한다.
+  fps 를 서버로 넘깁니다. 이 모듈은 그 파형을 받아 다음을 수행합니다.
 
     파형 -> 전처리(필터/업샘플) -> 신호품질(SQI) -> 피크검출 -> RR(IBI)
          -> RR 아티팩트 보정 -> HRV 피처(시간/주파수/비선형)
 
-  출력 HRV 딕셔너리가 그다음 '판정 로직(1·2번)'의 입력이 된다.
-  판정(개인 baseline 대비 / 콜드스타트 폴백)은 이 모듈 밖에서 한다. (하단 인터페이스 스텁 참고)
+  출력 HRV 딕셔너리가 그다음 '판정 로직(1·2번)'의 입력이 됩니다.
+  판정(개인 baseline 대비 / 콜드스타트 폴백)은 이 모듈 밖에서 합니다. (하단 인터페이스 스텁 참고)
 
 의존성: numpy, scipy 만 사용 (블랙박스 없이 각 단계가 보이도록).
   프로덕션에서 더 견고하게 가려면 neurokit2 로 preprocess/peak/hrv 단계를 교체 가능.
 
 측정 길이에 대한 핵심 주의:
-  30~60초 측정에서는 RMSSD(그리고 평균 HR)만 신뢰할 수 있다.
+  30~60초 측정에서는 RMSSD(그리고 평균 HR)만 신뢰할 수 있습니다.
   SDNN 은 길이에 민감하고, 주파수영역(특히 LF)은 최소 ~2분이 필요해
-  30~60초에서는 신뢰 불가 -> 계산은 하되 reliability 플래그로 표시한다.
+  30~60초에서는 신뢰 불가 -> 계산은 하되 reliability 플래그로 표시합니다.
   따라서 스트레스 판정은 RMSSD·HR 을 주축으로 설계할 것.
 """
 
@@ -38,7 +38,7 @@ from scipy import interpolate, stats
 def extract_ppg_from_frames(frames: np.ndarray, channel: str = "g") -> np.ndarray:
     """(N_frames, H, W, 3) RGB 프레임 스택 -> 프레임별 평균 픽셀값 1D 파형.
 
-    손가락 접촉 PPG는 보통 green 채널의 대비가 가장 좋다(red 는 포화되기 쉬움).
+    손가락 접촉 PPG는 보통 green 채널의 대비가 가장 좋습니다(red 는 포화되기 쉬움).
     """
     idx = {"r": 0, "g": 1, "b": 2}[channel]
     # 각 프레임에서 관심 채널의 공간 평균 -> 시간축 신호
@@ -59,7 +59,7 @@ def preprocess(
     - 밴드패스 0.5~4Hz: 30~240 bpm 심박 대역만 통과(기저 흔들림/고주파 노이즈 제거).
     - filtfilt: 위상 지연 없음(피크 위치가 안 밀림 -> RR 타이밍 정확).
     - 업샘플 256Hz: 30fps 원신호는 RR 양자화가 ~33ms라 RMSSD가 뭉개짐.
-      큐빅 스플라인 보간으로 피크 위치 해상도를 올려 이 손실을 줄인다.
+      큐빅 스플라인 보간으로 피크 위치 해상도를 올려 이 손실을 줄입니다.
     """
     raw = np.asarray(raw, dtype=float)
     raw = raw[np.isfinite(raw)]
@@ -90,7 +90,7 @@ def preprocess(
 def compute_sqi(sig: np.ndarray, fs: float) -> dict:
     """여러 SQI를 계산하고 통과 여부를 반환.
 
-    - skewness SQI: 깨끗한 PPG는 systolic 상승이 가팔라 양의 왜도를 보인다
+    - skewness SQI: 깨끗한 PPG는 systolic 상승이 가팔라 양의 왜도를 보입니다
       (Elgendi 2016). |skew| 이 작거나 음수면 노이즈/모션 의심.
     - band power ratio: 심박 대역(0.7~3.5Hz) 파워 / 전체 파워. 높을수록 깨끗.
     - HR plausibility: 우세 주파수로 추정한 HR 이 40~180 bpm 범위인지.
@@ -142,9 +142,9 @@ def compute_rr(peaks: np.ndarray, fs: float) -> np.ndarray:
 def correct_rr(rr_ms: np.ndarray, tol: float = 0.25, reject_ratio: float = 0.50):
     """RR 아티팩트 보정 (Kubios 계열, 보간 방식).
 
-    핵심 개선: 아티팩트를 '삭제'하지 않고 '보간'한다.
+    핵심 개선: 아티팩트를 '삭제'하지 않고 '보간'합니다.
       삭제하면 양옆 박동이 붙어 그 차분이 커져 RMSSD가 부풀어(=이전 버그).
-      보간하면 길이 유지 + 차분이 정상화돼 RMSSD가 생리 범위로 돌아온다.
+      보간하면 길이 유지 + 차분이 정상화돼 RMSSD가 생리 범위로 돌아옵니다.
 
     1) 생리 범위: [300, 1500] ms (40~200 bpm). 밖은 아티팩트로 표시.
     2) 국소 중앙값 대비 tol(25%) 이상 이탈 박동을 2회 반복 탐지.
@@ -319,7 +319,7 @@ def judge_stress(hrv: dict, personal_baseline: dict | None,
 
 # ---------------------------------------------------------------------------
 # 자체 검증: 합성 PPG로 파이프라인이 실제로 도는지 확인
-#   (실데이터 없이도, 알려진 HR/RMSSD를 넣어 복원되는지 본다)
+#   (실데이터 없이도, 알려진 HR/RMSSD를 넣어 복원되는지 봅니다)
 # ---------------------------------------------------------------------------
 def _make_synthetic_ppg(mean_hr=72.0, rmssd_ms=42.0, seconds=45.0,
                         fps=30.0, noise=0.05, seed=0):

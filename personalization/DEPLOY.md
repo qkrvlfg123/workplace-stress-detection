@@ -1,7 +1,7 @@
 # 배포·배치 가이드 (인프라/백엔드/모델 담당용)
 
 케어퐁 2차 파이프라인 자동화를 **어디에(S3/EC2/RDS) 넣고 어떻게 연결**하는지 정리한 문서.
-코드 자체는 완성이고, 아래는 "환경에 꽂는" 단계만 남은 것. 바로 붙이면 된다.
+코드 자체는 완성이고, 아래는 "환경에 꽂는" 단계만 남은 것. 바로 붙이면 됩니다.
 
 ---
 
@@ -24,7 +24,7 @@
 | **EC2** | 키보드 모델 서버, PPG 모델 서버 | 서빙·배치 코드가 여기서 돈다 |
 | **S3** | PPG 원파형, 모델 번들(.pkl) | ppg_measure.raw_s3_key, 모델 로드 경로 |
 
-> 버킷·엔드포인트·경로는 팀 실제 값으로 치환(아래 `<...>`). 공개 IP는 민감도 낮다. **접속키(.pem)·.env·.pkl 은 절대 커밋 금지**(.gitignore 처리돼 있다).
+> 버킷·엔드포인트·경로는 팀 실제 값으로 치환(아래 `<...>`). 공개 IP는 민감도 낮습니다. **접속키(.pem)·.env·.pkl 은 절대 커밋 금지**(.gitignore 처리돼 있습니다).
 
 ---
 
@@ -35,7 +35,7 @@ psql "postgresql://<user>:<pw>@<rds-endpoint>:5432/carepong" -f schema/ddl.sql
 ```
 생성: `kbd_personal_baseline`, `kbd_global_seed`, `ppg_measure`, `hrv_personal_baseline`.
 
-- **컬럼명은 `schema/SCHEMA-NOTES.md`에 실제 자료와 대조해 정리했다.** windows·ppg_measure는 ✅ 확인됐다(ppg_measure는 `timestamp`·`s3_key`), self_reports만 라이브 대조 필요. 키보드 기준선 테이블명은 회의 결정사항.
+- **컬럼명은 `schema/SCHEMA-NOTES.md`에 실제 자료와 대조해 정리했습니다.** windows·ppg_measure는 ✅ 확인됐습니다(ppg_measure는 `timestamp`·`s3_key`), self_reports만 라이브 대조 필요. 키보드 기준선 테이블명은 회의 결정사항.
 - `ppg_measure`에서 **status='ok' AND grade='저' = 안정(baseline) HRV**.
 
 ## 2. EC2 — 키보드 모델 서버 (키보드 모델 담당 + 인프라)
@@ -73,7 +73,7 @@ from stress_judge import judge_stress
 calm = get_personal_calm_hrv(user_id)
 result = judge_stress(hrv, "<모델 번들 경로>/ppg_stress_base_maus_60s.pkl", personal_calm_hrv=calm)
 ```
-- **모델 번들 위치**: `ppg_stress_base_maus_60s.pkl`(v5, base-v5-maus-hr-60s). 서버 로컬 또는 S3에서 로드. 콜드값(pop_stats)은 번들 내장(mean_hr 78.31 / rmssd 39.42 / sdnn 57.45 / pnn50 17.09 — 실제 번들과 일치 확인됐다).
+- **모델 번들 위치**: `ppg_stress_base_maus_60s.pkl`(v5, base-v5-maus-hr-60s). 서버 로컬 또는 S3에서 로드. 콜드값(pop_stats)은 번들 내장(mean_hr 78.31 / rmssd 39.42 / sdnn 57.45 / pnn50 17.09 — 실제 번들과 일치 확인됐습니다).
 - `ppg_measure` 테이블만 생기면 측정 쌓이는 순간 자동 발동(콜드→개인 자동 전환).
 
 ## 4. S3 — 원파형·모델 번들
@@ -84,7 +84,7 @@ result = judge_stress(hrv, "<모델 번들 경로>/ppg_stress_base_maus_60s.pkl"
 | 모델 번들 | `s3://<carepong-bucket>/models/ppg_stress_base_maus_60s.pkl` | PPG 서버가 기동 시 내려받아 로드 |
 
 - 원파형은 용량이 크므로 RDS엔 수치(HRV 4지표)만, 원파형은 S3. `ppg_measure.raw_s3_key`로 연결.
-- `user_id`(CP-xxxxxxxx)는 windows·ppg_measure·S3 경로에서 **동일하게** 써야 조인·결합된다.
+- `user_id`(CP-xxxxxxxx)는 windows·ppg_measure·S3 경로에서 **동일하게** 써야 조인·결합됩니다.
 
 ## 5. 담당별 체크리스트
 

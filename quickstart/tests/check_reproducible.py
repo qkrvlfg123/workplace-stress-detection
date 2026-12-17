@@ -39,7 +39,7 @@ def same(a, b):
 
 
 def check_validation_samples():
-    """예시 입력을 다시 추론해 파일에 적힌 기대값과 맞춰 본다. 반환: (일치 여부, 건수)"""
+    """예시 입력을 다시 추론해 파일에 적힌 기대값과 맞춰 봅니다. 반환: (일치 여부, 건수)"""
     ok = True
     samples = json.load(open(run_demo.SAMPLES, encoding="utf-8"))
     for s in samples:

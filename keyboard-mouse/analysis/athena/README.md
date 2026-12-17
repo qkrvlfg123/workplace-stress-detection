@@ -12,6 +12,6 @@ S3에 적재된 운영 처리 테이블(`window_features`, Glue Data Catalog 등
 | ② 품질 | 전체 `partial_timing`·`unverified_calc_version`, `partial_dynamics` 32.6%, `overlapping_start` 26.8% | 운영 데이터 그대로 사용 불가 |
 | ③ 사용자별 | 상위 3명이 창의 93%(평균 타이핑 최저), 활성 유저는 창 46\~107개 | 극단적 편중 + 개인차 → 개인화 필요 |
 
-> 실제 Athena 콘솔 조회 화면은 전체 보고서 §3.1.1 의 그림(`docs/figs/그림_0.png`, `그림_a.png`, `그림_b.png`, `그림_c.png`, `그림_d.png`)으로 들어 있다.
+> 실제 Athena 콘솔 조회 화면은 전체 보고서 §3.1.1 의 그림(`docs/figs/그림_0.png`, `그림_a.png`, `그림_b.png`, `그림_c.png`, `그림_d.png`)으로 들어 있습니다.
 >
 > 전체 보고서: [`docs/final_report.md`](../../../docs/final_report.md)

@@ -2,11 +2,11 @@
 
 이 코드가 가정하는 컬럼명을 **우리 실제 자료(추출 SQL·baseline SQL·분석 parquet·핸드오프 스펙)** 와 대조한 결과.
 라이브 RDS에 직접 쿼리는 못 했으므로(네트워크·보안), 아래 "✅ 확인 완료"는 우리 산출물 기준이고
-배포 전 **백엔드가 라이브와 한 번만 대조**하면 된다. "⚠ 대조 필요"만 확인하면 끝.
+배포 전 **백엔드가 라이브와 한 번만 대조**하면 됩니다. "⚠ 대조 필요"만 확인하면 끝.
 
 ## windows (1차 키보드) — ✅ 확인 완료
 - `user_id`, `session_id`, `window_start`(timestamptz), `activity_zero`(bool), `level`, **`features`(jsonb)**
-- 16피처는 `features` jsonb 안에 키로 들어간다(분석용 parquet은 펼친 버전). → 코드가 jsonb로 읽는 것 맞다.
+- 16피처는 `features` jsonb 안에 키로 들어갑니다(분석용 parquet은 펼친 버전). → 코드가 jsonb로 읽는 것 맞습니다.
 - **자동화 제외 규칙**: `session_id NOT LIKE 'ses_smoke_%'` (baseline SQL의 공식 규칙). kbd_baseline.py 반영 완료.
 
 ## ppg_measure (2차 HRV) — ✅ 확인 완료 (handoff 스펙)
@@ -26,7 +26,7 @@
 ## 키보드 기준선 테이블 — ⚠ 결정 필요 (회의 안건)
 - **기존 설계**(carepong_baseline.sql): `user_baseline(user_id,n,stats jsonb,updated_at)` + `global_baseline(id,n,stats jsonb)` — stats = {피처:{mean,std,sum,sumsq}}.
 - **이 패키지**: `kbd_personal_baseline` + `kbd_global_seed` (mean_json/std_json 분리).
-- 둘 다 같은 개념이다. **기존 테이블 재사용을 원하면** kbd_baseline.py(쓰기)·kbd_personalize.py(읽기)의 테이블명·stats 구조만 거기 맞추면 된다. 어느 쪽으로 통일할지 회의에서 정하면 반영.
+- 둘 다 같은 개념입니다. **기존 테이블 재사용을 원하면** kbd_baseline.py(쓰기)·kbd_personalize.py(읽기)의 테이블명·stats 구조만 거기 맞추면 됩니다. 어느 쪽으로 통일할지 회의에서 정하면 반영.
 
 ## 하드코딩된 값 — 근거 & 상태 (감사)
 배포 전 "근거 없이 박힌 값" 점검 결과. 발표/리뷰 방어용.
@@ -43,9 +43,9 @@
 
 ## 품질 제외 계정 (하드코딩된 user_id 프리픽스) — 문서화
 - 코드: `kbd_baseline.py` → `QUALITY_EXCLUDE_PREFIX` (환경변수로 주입. 쉼표로 여러 개 지정)
-- **대상**: 공용 PC 계정. 분단위 중복 전송이 비정상적으로 많았다(수집 앱 중복 버그 환경).
-- **제외 이유**: raw 44% 중복에서 이 계정 비중이 과도 → 기준선(평균/표준편차) 통계를 왜곡. 자동화(`ses_smoke_`)는 아니지만 **품질 이상**이라 기준선 계산에서만 뺀다.
-- **범위**: `kbd_global_seed`/`kbd_personal_baseline` **계산에서만** 제외. 서빙 판정 자체를 막는 건 아니다.
+- **대상**: 공용 PC 계정. 분단위 중복 전송이 비정상적으로 많았습니다(수집 앱 중복 버그 환경).
+- **제외 이유**: raw 44% 중복에서 이 계정 비중이 과도 → 기준선(평균/표준편차) 통계를 왜곡. 자동화(`ses_smoke_`)는 아니지만 **품질 이상**이라 기준선 계산에서만 뺍니다.
+- **범위**: `kbd_global_seed`/`kbd_personal_baseline` **계산에서만** 제외. 서빙 판정 자체를 막는 건 아닙니다.
 - **재검토**: 수집 앱의 분단위 중복 버그가 고쳐지면 이 하드코딩 제거 가능.
 
 ## 공통

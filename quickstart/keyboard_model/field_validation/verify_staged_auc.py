@@ -68,7 +68,7 @@ def main():
     w, act, sr = load()
     print(f"스냅샷 활동창 {len(act):,} · 라벨 {len(sr)} (yes {sr.y.mean():.2f}) · 사용자 {sr.user_id.nunique()}")
 
-    # ── [근거] 트리거-라벨 커플링: spike가 고활동 시 발동 → yes율이 높다 ──
+    # ── [근거] 트리거-라벨 커플링: spike가 고활동 시 발동 → yes율이 높습니다 ──
     tr_yes = sr.groupby("trigger").y.mean().round(3).to_dict()
     print(f"\n[1분 제외 근거] 트리거별 yes율: {tr_yes}  → spike 커플링 존재")
 
