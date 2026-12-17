@@ -3,27 +3,27 @@
 verify_baseline_anchor.py — 개인 기준선을 무엇으로 잡아야 하는지 확인
 =====================================================================
 [목적] 아침 체크인은 "mild 기준선"(업무 시작 30분 후)으로 설계됐는데 키보드
-       경로는 쓰지 않고 전체 창 평균을 쓴다(판단기록 F8). 설계대로 저부하
-       앵커를 썼다면 더 좋아졌을지 확인한다. docs/07_recheck.md 7.10 의 근거 코드.
+       경로는 쓰지 않고 전체 창 평균을 씁니다(판단기록 F8). 설계대로 저부하
+       앵커를 썼다면 더 좋아졌을지 확인합니다. docs/07_recheck.md 7.10 의 근거 코드.
 
 [비교하는 세 가지 개인 기준선]
    · 전체 평균   : 그 사용자의 모든 활동 창 평균 (현재 kbd_baseline.py 구현)
    · 아침 앵커   : morning 팝업 직전 30분 창 평균 (설계 의도)
    · 저활동 하위 : 그 사용자 활동 하위 25% 창 평균 (앵커의 대조군)
 
-   어느 쪽이든 shrinkage 는 같다 — mu = w*기준선 + (1-w)*집단평균, w = n/(n+300).
+   어느 쪽이든 shrinkage 는 같습니다. mu = w*기준선 + (1-w)*집단평균, w = n/(n+300).
 
-[교란 제거] 앵커는 창 수가 적어 w 가 작아진다. "기준선을 무엇으로 잡느냐"와
-   "개인화를 얼마나 하느냐"가 섞이므로, w 를 1.0 과 0 으로 고정한 조건도 함께 낸다.
+[교란 제거] 앵커는 창 수가 적어 w 가 작아집니다. "기준선을 무엇으로 잡느냐"와
+   "개인화를 얼마나 하느냐"가 섞이므로, w 를 1.0 과 0 으로 고정한 조건도 함께 냅니다.
 
-[검정] 신뢰구간만 비교하면 겹쳐서 판단할 수 없다. 같은 라벨에 두 점수를 매겨
-   사람 단위로 짝지어 부트스트랩한다.
+[검정] 신뢰구간만 비교하면 겹쳐서 판단할 수 없습니다. 같은 라벨에 두 점수를 매겨
+   사람 단위로 짝지어 부트스트랩합니다.
 
 [결과 요약] 전체 평균 0.649 · 아침 앵커 0.571 · 저활동 0.582. w 를 고정해도
-   순서가 같다. 짝지은 차이 +0.073 [+0.005 ~ +0.146], p = 0.031 로 현재 구현이 낫다.
-   판별 정보는 "그 사람의 평소보다 높다"이지 "차분한 상태보다 높다"가 아니다.
+   순서가 같습니다. 짝지은 차이 +0.073 [+0.005 ~ +0.146], p = 0.031 로 현재 구현이 낫습니다.
+   판별 정보는 "그 사람의 평소보다 높다"이지 "차분한 상태보다 높다"가 아닙니다.
 
-[데이터] 비공개. 건강 관련 기록이라 레포에 포함하지 않는다. 경로를 인자로 준다.
+[데이터] 비공개. 건강 관련 기록이라 레포에 포함하지 않습니다. 경로를 인자로 줍니다.
   --snap  스냅샷 1분 창 CSV (window_id,user_id,session_id,window_start,
                              activity_zero,level,features)
   --sr    자가보고 CSV (user_id,trigger,yesno,status,prompt_time,latency_sec)
@@ -31,7 +31,7 @@ verify_baseline_anchor.py — 개인 기준선을 무엇으로 잡아야 하는�
 [실행]
   python verify_baseline_anchor.py --snap windows_snapshot.csv --sr self_reports.csv
 
-[주의] user_id 는 출력하지 않는다. 집계값만 찍는다.
+[주의] user_id 는 출력하지 않습니다. 집계값만 찍습니다.
 """
 import argparse
 import json
@@ -45,7 +45,7 @@ from sklearn.model_selection import LeaveOneGroupOut
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-# Windows 기본 코드페이지(cp949)에서 ─ ― 같은 문자가 깨지지 않게 한다.
+# Windows 기본 코드페이지(cp949)에서 ─ ― 같은 문자가 깨지지 않게 합니다.
 try:
     sys.stdout.reconfigure(encoding="utf-8")
 except AttributeError:
@@ -60,7 +60,7 @@ SEED = 0
 B_BOOT = 2000
 B_PAIR = 5000
 LOW_Q = 0.25     # 저활동 앵커 분위
-WIN_MIN = 30     # 라벨 직전 집계 구간(분). 보고서의 30분 집계와 같다
+WIN_MIN = 30     # 라벨 직전 집계 구간(분). 보고서의 30분 집계와 같습니다
 
 
 def load_windows(path):
@@ -208,7 +208,7 @@ def main():
             ra = roc_auc_score(y[m], s[m]) if len(np.unique(y[m])) > 1 else float("nan")
             print(f"{name:<26}{len(y):>5}{auc:>11.3f}   [{lo:.3f} ~ {hi:.3f}]{ra:>11.3f}")
             if fix == 0.0:
-                break   # w = 0 이면 세 조건이 같다
+                break   # w = 0 이면 세 조건이 같습니다
 
     y, s_all, g = scores["all"]
     print(f"\n짝지은 비교 — 같은 {len(y)}라벨, 사람 단위 부트스트랩 {B_PAIR:,}회")

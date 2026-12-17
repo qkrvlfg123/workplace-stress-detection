@@ -3,7 +3,7 @@
 recheck_local.py — 보고서 수치 로컬 재검증 (DB 접속 없음)
 ==========================================================
 [목적] Athena·RDS 없이, 내려받아 둔 CSV만으로 보고서 §3.1·§3.3·§4.1의
-       수치를 다시 계산한다. 2026-12-01 재검증(docs/07_recheck.md)의 근거 코드.
+       수치를 다시 계산합니다. 2026-12-01 재검증(docs/07_recheck.md)의 근거 코드.
 
 [확인 항목]
   ① 중복 구조      전체·고유·중복률, 사용자별 중복배수, 날짜별 분포
@@ -12,7 +12,7 @@ recheck_local.py — 보고서 수치 로컬 재검증 (DB 접속 없음)
   ④ 개인화 달성도  w = n/(n+300) 의 실제 분포
   ⑤ 유의성         부트스트랩(라벨/사람 단위) · 순열검정(전체/사람 내) · 트리거 누수
 
-[데이터] 비공개. 레포에 포함하지 않는다. 경로를 인자로 준다.
+[데이터] 비공개. 레포에 포함하지 않습니다. 경로를 인자로 줍니다.
   --windows-raw   원본 1분 창 CSV (중복 포함)
   --windows-snap  스냅샷 1분 창 CSV (서빙 prob 포함) — ⑤에 필요
   --self-reports  자가보고 CSV
@@ -22,7 +22,7 @@ recheck_local.py — 보고서 수치 로컬 재검증 (DB 접속 없음)
   python recheck_local.py --windows-raw raw.csv --self-reports sr.csv \
                           --windows-snap snap.csv --baseline base.csv
 
-[주의] user_id 는 출력하지 않는다. 계정 A·B·C 가명으로만 찍는다.
+[주의] user_id 는 출력하지 않습니다. 계정 A·B·C 가명으로만 찍습니다.
 """
 import argparse, json, time
 import numpy as np

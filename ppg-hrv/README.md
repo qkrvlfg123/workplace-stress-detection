@@ -17,7 +17,7 @@
 
 - **성능.** MAUS 22명 **사람 단위 LOSO AUC 0.722**(개인 안정기준이 쌓인 뒤의 상한). 개인 기준선이 없는 **첫 측정은 0.579**.
 - **입력·판정.** 원파형 → HRV → 저/관찰/고 판정(경계 38.5·65.7) → RDS·S3 저장.
-- **1차 트랙 문서.** 알고리즘 기준과 판단 기록은 [`keyboard-mouse/docs/algorithm_spec.md`](../keyboard-mouse/docs/algorithm_spec.md) · [`keyboard-mouse/docs/decision_log.md`](../keyboard-mouse/docs/decision_log.md). 방법론 전 과정을 담은 최종 보고서는 팀 내부 문서로 공개하지 않는다.
+- **1차 트랙 문서.** 알고리즘 기준과 판단 기록은 [`keyboard-mouse/docs/algorithm_spec.md`](../keyboard-mouse/docs/algorithm_spec.md) · [`keyboard-mouse/docs/decision_log.md`](../keyboard-mouse/docs/decision_log.md). 방법론 전 과정을 담은 최종 보고서는 팀 내부 문서로 공개하지 않습니다.
 - **판단 기록.** 설계 선택의 이유·근거 수치·확인 방법은 [`docs/decision_log.md`](docs/decision_log.md).
 
 ```mermaid
@@ -31,9 +31,9 @@ flowchart LR
 
 ## 검증 하이라이트
 
-- **사람 단위(LOSO)로만 평가.** 피험자 단위로 끊어 같은 사람의 창이 train/test에 섞이지 않게 한다(창 단위 평가의 피험자 누수 차단). CI도 창 단위(0.683–0.760)와 사람 단위(0.645–0.797) 구분 보고.
+- **사람 단위(LOSO)로만 평가.** 피험자 단위로 끊어 같은 사람의 창이 train/test에 섞이지 않게 합니다(창 단위 평가의 피험자 누수 차단). CI도 창 단위(0.683–0.760)와 사람 단위(0.645–0.797) 구분 보고.
 - **피처는 쌍대조 검정으로 정당화.** HR 추가 여부를 사람 단위 부트스트랩 1000회로 검증(4피처−3피처 +0.065, 98.2% 개선) 후 채택.
-- **안 되는 가설은 기각으로 명시.** 0/2/3-back 3클래스는 HRV로 분리되지 않는다(macro-F1 0.36).
+- **안 되는 가설은 기각으로 명시.** 0/2/3-back 3클래스는 HRV로 분리되지 않습니다(macro-F1 0.36).
 - **한계 명시.** 실험실 N-back(MAUS 22명) 기준, 폰 카메라 실측 이전. 운영 컷은 자체 수집 데이터로 재확정 예정.
 
 ## 폴더 구조
@@ -62,7 +62,7 @@ uvicorn server_rds:app --host 0.0.0.0 --port 8002
 # 확인: curl localhost:8002/health  (model_loaded·db true면 정상)
 ```
 
-> 🔑 **자기 인스턴스 ↔ 운영 서버.** 이 폴더로 자기 복제본은 띄울 수 있으나, 운영 서버의 비밀(실 DB 비번·AWS 키·인증 토큰)은 레포에 없다 — 전부 `.env`(= `server/.env.example` 복사)와 배포 대시보드에만 존재, git 미포함. DB_* 미설정 시 저장만 생략되고 `/measure` 판정은 동작.
+> 🔑 **자기 인스턴스 ↔ 운영 서버.** 이 폴더로 자기 복제본은 띄울 수 있으나, 운영 서버의 비밀(실 DB 비번·AWS 키·인증 토큰)은 레포에 없습니다. 전부 `.env`(= `server/.env.example` 복사)와 배포 대시보드에만 존재, git 미포함. DB_* 미설정 시 저장만 생략되고 `/measure` 판정은 동작.
 
 ## 데이터베이스 (서빙 저장소)
 
@@ -136,7 +136,7 @@ export PYTHONPATH="../model:../eval"          # Windows PowerShell: $env:PYTHONP
 
 ## 데이터
 
-MAUS 원본과 그로부터 추출한 결과 csv(`data/maus_our_*.csv`, `maus_hrv_*.csv`, `eval/*.csv`) 모두 재배포 제한으로 비포함. 위 출처에서 원본을 받은 뒤 1단계 스크립트(`maus_reprocess.py`, `maus_merge_nback.py`)로 결과 csv를 재생성하면 이후 전 단계가 그대로 재현된다.
+MAUS 원본과 그로부터 추출한 결과 csv(`data/maus_our_*.csv`, `maus_hrv_*.csv`, `eval/*.csv`) 모두 재배포 제한으로 비포함. 위 출처에서 원본을 받은 뒤 1단계 스크립트(`maus_reprocess.py`, `maus_merge_nback.py`)로 결과 csv를 재생성하면 이후 전 단계가 그대로 재현됩니다.
 
 ## 배포·저장 (2차)
 
@@ -148,7 +148,7 @@ MAUS 원본과 그로부터 추출한 결과 csv(`data/maus_our_*.csv`, `maus_hr
 
 ## 한계
 
-- 실험실 N-back 데이터(MAUS 22명) 기준. 폰 카메라 30fps 실측으로의 이전은 보장되지 않는다.
+- 실험실 N-back 데이터(MAUS 22명) 기준. 폰 카메라 30fps 실측으로의 이전은 보장되지 않습니다.
 - 관찰구간·컷은 자체 수집 데이터로 재확정 예정.
 
 ## 라이선스

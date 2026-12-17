@@ -5,7 +5,7 @@ maus_add_score.py — maus_3class_loso_pred.csv 에 이진 모델 점수(0~100) 
 점수 = 서빙 이진 모델(v5: 60s · mean_hr,rmssd,sdnn,pnn50 · 개인 z-score · 로지스틱)과
        같은 레시피의 LOSO out-of-fold predict_proba × 100.
        (배포 .pkl을 그대로 쓰면 학습에 쓴 피험자를 다시 채점하는 셈 → 컷이 낙관적으로 나옴)
-학습은 v5와 동일하게 rest 포함(저부하), 점수는 3class 파일의 행(rest 제외)에만 붙인다.
+학습은 v5와 동일하게 rest 포함(저부하), 점수는 3class 파일의 행(rest 제외)에만 붙입니다.
 출력:  maus_3class_loso_pred.csv 에 subject, nback, score 컬럼 추가
 """
 import numpy as np, pandas as pd

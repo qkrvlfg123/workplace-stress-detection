@@ -2,15 +2,15 @@
 """
 make_fig13.py — 그림 13(중복 버그 탐지) 생성
 =============================================
-[배경] 이전 판본은 좌우 패널의 출처가 달랐다. 왼쪽(194,484 → 108,566)은 원본
-       추출본인데 오른쪽 분포는 11-02 스냅샷(53,300행·최대 355건)이었다.
+[배경] 이전 판본은 좌우 패널의 출처가 달랐습니다. 왼쪽(194,484 → 108,566)은 원본
+       추출본인데 오른쪽 분포는 11-02 스냅샷(53,300행·최대 355건)이었습니다.
        §3.1 본문이 44.2%(원본)와 355건(스냅샷)을 한 문장에 담고 있어 출처를
-       원본 추출본 하나로 통일했다. 자세한 내용은 docs/07_recheck.md 7.2.
+       원본 추출본 하나로 통일했습니다. 자세한 내용은 docs/07_recheck.md 7.2.
 
 [출력] 좌 — raw 대 분단위 중복제거 행 수
        우 — 같은 사용자·같은 분에 들어온 전송 수 분포 (1~8, 9+)
 
-[데이터] 비공개. 레포에 포함하지 않는다. 경로를 인자로 준다.
+[데이터] 비공개. 레포에 포함하지 않습니다. 경로를 인자로 줍니다.
 [실행]  python make_fig13.py <windows_raw.csv> <out.png>
 """
 import sys
@@ -20,7 +20,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-plt.rcParams["font.family"] = "Malgun Gothic"   # 한글 폰트. 환경에 맞게 바꾼다
+plt.rcParams["font.family"] = "Malgun Gothic"   # 한글 폰트. 환경에 맞게 바꿉니다
 plt.rcParams["axes.unicode_minus"] = False
 
 BLUE, GRAY, TEXT, GRID = "#1f6fe0", "#6b7280", "#191919", "#e5e7eb"

@@ -47,9 +47,9 @@ print("="*50)
 # ── PPG 측정 주소 (이 버전은 QR 미사용 / 2차에서 사용) ──
 # QR에 서버 주소 + 본인 ID(PERSON_ID)를 실어, 키보드 데이터와 PPG 데이터가 같은 ID로 이어짐.
 import urllib.parse
-# 측정 웹 주소. 실제 값은 환경변수로 주입한다.
+# 측정 웹 주소. 실제 값은 환경변수로 주입합니다.
 PPG_PAGE   = os.environ.get("MEASURE_WEB_URL", "").strip()
-# 측정 서버 주소. 실제 값은 환경변수로 주입한다.
+# 측정 서버 주소. 실제 값은 환경변수로 주입합니다.
 PPG_SERVER = os.environ.get("PPG_SERVER_URL", "").strip()
 PPG_URL = PPG_PAGE + "?server=" + urllib.parse.quote(PPG_SERVER, safe="") + "&user=" + urllib.parse.quote(PERSON_ID)
 QR_IMG_PATH = None
@@ -430,7 +430,7 @@ def _tick_body():
         idx=predict_index_from_row(row)
         now=datetime.now(); mins=round((now-start).total_seconds()/60,1); st["win"]+=1; w=st["win"]
         idx_lbl.config(text=str(idx))
-        if idx>=CUT_INT: face.config(text="😮‍💨"); state_lbl.config(text="쉬었다 갈까요?",fg="#ffb37a")
+        if idx>=CUT_INT: face.config(text="😮‍💨"); state_lbl.config(text="쉬었습니다 갈까요?",fg="#ffb37a")
         elif idx>=CUT_REP: face.config(text="😐"); state_lbl.config(text="좀 몰리는 편",fg="#9ec5ff")
         else: face.config(text="🙂"); state_lbl.config(text="여유로운 편",fg="#8ff0dd")
         # 자정 리셋: 날짜 바뀌면 하루 카운트·아침·누적 초기화
@@ -490,7 +490,7 @@ def _tick_body():
         rem[0]=WINDOW_SEC
 
 def tick():
-    # 안전 래퍼: 본문에서 어떤 에러가 나도 다음 tick은 반드시 예약된다(멈춤 방지)
+    # 안전 래퍼: 본문에서 어떤 에러가 나도 다음 tick은 반드시 예약됩니다(멈춤 방지)
     try:
         _tick_body()
     except Exception as _e:

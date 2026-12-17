@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<!-- 전체 아키텍처 그림의 소스. 아래 명령으로 docs/figs/아키텍처.png 를 다시 만든다.
+<!-- 전체 아키텍처 그림의 소스. 아래 명령으로 docs/figs/아키텍처.png 를 다시 만듭니다.
      chrome --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \n            --window-size=1060,621 --screenshot=아키텍처.png file:///<이 파일의 절대경로>
-     출력 2120x1242. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라진다. -->
+     출력 2120x1242. 한글은 Malgun Gothic 기준으로 잡혀 있어 폰트가 다르면 줄바꿈이 달라집니다. -->
 
 <html lang="ko"><head><meta charset="utf-8">
 <title>케어퐁 아키텍처</title>
@@ -153,7 +153,7 @@ li::before{content:"· ";font-weight:700}
       <ul>
         <li>KcELECTRA 6감정 분류 + 확신도(softmax) 반환, POST /classify (FastAPI :8001)</li>
         <li>2단계 전략 라우팅 — 중립컷 0.42 / 세부컷 0.55 → 감정전략 8개</li>
-        <li>운영 프롬프트에는 {{strategy}} 가 연결되지 않았다. 모델·서빙·프롬프트까지 설계해 서버에 넘긴 단계</li>
+        <li>운영 프롬프트에는 {{strategy}} 가 연결되지 않았습니다. 모델·서빙·프롬프트까지 설계해 서버에 넘긴 단계</li>
       </ul>
     </div>
   </section>

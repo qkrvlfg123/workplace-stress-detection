@@ -34,7 +34,7 @@
 - `공감챗봇_설계근거_2층구조.png` — 논문+상담이론 근거 2층 구조
 
 ## ⚠️ 별도 전달 필요 (용량 때문에 이 zip엔 미포함)
-- **`emotion_model.zip`** — 학습된 모델 본체(config·safetensors·tokenizer 4파일). 서버 담당자가 S3 models/에 올려야 분류기가 돌아간다.
+- **`emotion_model.zip`** — 학습된 모델 본체(config·safetensors·tokenizer 4파일). 서버 담당자가 S3 models/에 올려야 분류기가 돌아갑니다.
 
 ## 핵심 수치 (참고)
 - KcELECTRA 6감정 분류기 · 다중클래스 ROC-AUC **0.93** / 5-fold 세션 CV AUC **0.9311±0.0008** / 정확도 0.71 · F1 0.70

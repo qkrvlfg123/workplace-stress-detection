@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """final_report.md -> final_report.html -> final_report.pdf
 
-PDF 는 Chrome 의 print-to-pdf 로 만든다(기존 PDF 와 같은 방식: Producer = Skia/PDF).
+PDF 는 Chrome 의 print-to-pdf 로 만듭니다(기존 PDF 와 같은 방식: Producer = Skia/PDF).
 실행:  python docs/make_report_pdf.py
-PDF 에는 생성 시각이 들어가므로 바이트 단위로 같지는 않고, 쪽 구성이 같게 나온다.
+PDF 에는 생성 시각이 들어가므로 바이트 단위로 같지는 않고, 쪽 구성이 같게 나옵니다.
 의존성 없음(표준 라이브러리 + Chrome).
 """
 import html as _html
@@ -47,8 +47,8 @@ th { background: #eef3f8; font-weight: 700; }
 tr:nth-child(even) td { background: #fafbfd; }
 figure { margin: 10px 0 14px; page-break-inside: avoid; }
 figure .cap { font-size: 9.2pt; font-weight: 700; color: #2f4858; margin-bottom: 5px; }
-/* 세로로 긴 그림은 높이를 묶는다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
-   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버린다(그림 11·22·26·35·36·40). */
+/* 세로로 긴 그림은 높이를 묶습니다. 안 묶으면 그림 한 장이 쪽 높이를 거의 다 먹어
+   통째로 다음 쪽으로 밀리고, 앞 쪽이 비어 버립니다(그림 11·22·26·35·36·40). */
 img { display: block; max-width: 100%; max-height: 145mm; width: auto; height: auto;
       margin: 0 auto; border: 1px solid #dde4ec; }
 code { font-family: Consolas,'Courier New',monospace; font-size: 9pt;
@@ -67,7 +67,7 @@ BOX = re.compile(r"[┌┐└┘├┤┬┴┼]")
 
 
 def inline(text):
-    """인라인 마크다운 -> HTML. 코드 조각을 먼저 빼 두어 그 안은 건드리지 않는다."""
+    """인라인 마크다운 -> HTML. 코드 조각을 먼저 빼 두어 그 안은 건드리지 않습니다."""
     slots = []
 
     def stash(m):
@@ -145,7 +145,7 @@ def convert(md):
             ))
             continue
 
-        # 그림: 캡션 문단(**[그림 n]** …) 과 이미지를 한 덩어리로 묶어 쪽이 갈리지 않게 한다
+        # 그림: 캡션 문단(**[그림 n]** …) 과 이미지를 한 덩어리로 묶어 쪽이 갈리지 않게 합니다
         cap = None
         if line.startswith("**[") and i + 1 < len(lines):
             nxt = i + 1

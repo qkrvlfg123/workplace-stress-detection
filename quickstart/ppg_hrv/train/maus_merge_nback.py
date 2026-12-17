@@ -3,7 +3,7 @@
 maus_merge_nback.py — 22명 raw를 한 파일로 병합 (난이도 0/2/3/rest 보존)
 =====================================================================
 maus_reprocess.py(v3)와 동일 처리(반전·relaxed SQI·비중첩 창)지만,
-label을 이진으로 묶지 않고 nback 원값(0/2/3, 휴식은 "rest")을 남긴다.
+label을 이진으로 묶지 않고 nback 원값(0/2/3, 휴식은 "rest")을 남깁니다.
 사용:  python maus_merge_nback.py <raw_root>
 출력:  maus_hrv_30s.csv / _60s.csv / _120s.csv
        (subject,nback,trial,mean_hr,rmssd,sdnn,pnn50,sd1,sd2)

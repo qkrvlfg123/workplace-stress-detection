@@ -3,7 +3,7 @@
 > 손가락 PPG(HRV) 스트레스 판정 모델의 입출력·저장 계약. 1차 `model-io-spec`(키보드 16피처)의 2차 짝.
 > 모델 본체: `ppg_stress_base_maus_60s.pkl` (v5, 4피처 로지스틱, 60초). 근거: PPG v5 보고서.
 > 파이프라인 반환값은 `ppg_pipeline.process_ppg` 실제 코드 기준(2026-10-24 확인).
-> `<S3_BUCKET>`·`<PPG_SERVER_URL>`·`CP-0A1B2C3D`은 자리표시자·예시 값. **실제 값은 환경변수로 주입한다**(`PPG_S3_BUCKET`, 측정웹의 `window.PPG_SERVER_URL`).
+> `<S3_BUCKET>`·`<PPG_SERVER_URL>`·`CP-0A1B2C3D`은 자리표시자·예시 값. **실제 값은 환경변수로 주입합니다**(`PPG_S3_BUCKET`, 측정웹의 `window.PPG_SERVER_URL`).
 
 ---
 
@@ -54,7 +54,7 @@
 
 ## 3. 저장 — 어디에 무엇을 (★ 2차 파생변수 대비해 넉넉히)
 
-**현 서버는 HRV 5개만 저장 → 2차 분석엔 부족. 아래처럼 전체 저장으로 확장한다.**
+**현 서버는 HRV 5개만 저장 → 2차 분석엔 부족. 아래처럼 전체 저장으로 확장합니다.**
 
 ### 3-1. RDS 테이블 `ppg_measure` (1분 측정마다 1행)
 
@@ -96,7 +96,7 @@
 | | `status` | text | ok/low_quality/insufficient_beats |
 | **원파형 포인터** | `s3_key` | text | S3 원파형 위치 (3-2) |
 
-> HRV·품질 지표는 숫자라 용량 부담이 없다. 지금 다 저장해두면 2차 분석에서 재계산 없이 바로 쿼리.
+> HRV·품질 지표는 숫자라 용량 부담이 없습니다. 지금 다 저장해두면 2차 분석에서 재계산 없이 바로 쿼리.
 
 ### 3-2. S3 — 원파형 (기존 버킷에 신규 prefix)
 
@@ -111,7 +111,7 @@ s3://<S3_BUCKET>/
 ```
 - 파일 내용: `{ waveform[], fps, user_id, measurement_id, timestamp }`
 - `ppg_measure.s3_key` = `raw/ppg-waveforms/<user_id>/<measurement_id>.json` (버킷 안 전체 경로, 위 트리와 동일)
-- ⚠️ AWS 전환 시: 측정웹 `index.html`은 서버 주소를 하드코딩하지 않고 배포 시 주입받는다(`window.PPG_SERVER_URL` → `DEFAULT_SERVER`). 주입된 주소만 허용하므로(`okServer`), AWS 서버 주소가 정해지면 주입 값 1곳만 `<PPG_SERVER_URL>`로 바꾸면 QR(`server=`)이 동작한다. 전체 교체는 kit 2곳(`PPG_PAGE`·`PPG_SERVER`) + 측정웹 주입 값 1곳 = 총 3곳.
+- ⚠️ AWS 전환 시: 측정웹 `index.html`은 서버 주소를 하드코딩하지 않고 배포 시 주입받습니다(`window.PPG_SERVER_URL` → `DEFAULT_SERVER`). 주입된 주소만 허용하므로(`okServer`), AWS 서버 주소가 정해지면 주입 값 1곳만 `<PPG_SERVER_URL>`로 바꾸면 QR(`server=`)이 동작합니다. 전체 교체는 kit 2곳(`PPG_PAGE`·`PPG_SERVER`) + 측정웹 주입 값 1곳 = 총 3곳.
 - **재계산용**: pNN20·CVNN·SampEn·HR표준편차·정규화 LFnu/HFnu 등은 지금 계산 안 함 → 원파형에서 RR 복원해 2차에 재계산.
 
 ---

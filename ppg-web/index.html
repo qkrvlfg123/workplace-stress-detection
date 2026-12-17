@@ -587,10 +587,10 @@ function movavg(a,k){ k=Math.max(1,k); const o=[]; for(let i=0;i<a.length;i++){ 
 function resample(t,v,fs,N){ const o=[]; for(let i=0;i<N;i++){ const tt=i/fs; let j=1; while(j<t.length&&t[j]<tt) j++; const t0=t[j-1],t1=t[j]||t0+1e-3,v0=v[j-1],v1=v[j]||v0; const f=(tt-t0)/((t1-t0)||1e-3); o.push(v0+(v1-v0)*f);} return o; }
 
 // ── 서버 주소·ID: QR 파라미터 우선 ──
-// 서버 주소는 레포에 넣지 않고 배포할 때 주입한다.
+// 서버 주소는 레포에 넣지 않고 배포할 때 주입합니다.
 // 이 스크립트보다 먼저 실행되는 스크립트에서 window.PPG_SERVER_URL 에 판정 서버 주소(<PPG_SERVER_URL>)를
-// 대입하거나, 배포 산출물에서 아래 기본값을 그 주소로 치환한다.
-// 비워 두면 서버 전송 없이 심박수만 로컬에서 계산한다(판정 없음).
+// 대입하거나, 배포 산출물에서 아래 기본값을 그 주소로 치환합니다.
+// 비워 두면 서버 전송 없이 심박수만 로컬에서 계산합니다(판정 없음).
 const DEFAULT_SERVER=(window.PPG_SERVER_URL||'').trim().replace(/\/+$/,'');
 $('serverUrl').value = DEFAULT_SERVER;
 const okServer = u => (u||'').trim().replace(/\/+$/,'') === DEFAULT_SERVER;
