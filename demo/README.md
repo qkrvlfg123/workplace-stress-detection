@@ -18,7 +18,7 @@ python -m http.server 8000        # 저장소 최상위에서
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 페이지 전체. 그림은 SVG 로 직접 그리고 외부 의존성이 없다 |
+| `index.html` | 페이지 전체. 그림은 SVG 로 직접 그리고 외부 의존성이 없습니다 |
 | `model.js` | 추론 모듈. `model_v1.json` 에서 **자동 생성**한 상수 + `predict()` · shrinkage |
 | `selftest.js` | 같은 검사의 Node 판 (`node demo/selftest.js`) |
 | `validation_samples.json` | 기대값. `keyboard-mouse/models/` 원본의 사본 |

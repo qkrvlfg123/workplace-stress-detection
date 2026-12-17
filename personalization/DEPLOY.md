@@ -20,8 +20,8 @@
 
 | 레이어 | 무엇 | 자동화 코드가 쓰는 것 |
 |---|---|---|
-| **RDS** (PostgreSQL) | windows / self_reports / users / **ppg_measure** / kbd_personal_baseline / kbd_global_seed | 전 모듈이 읽고 쓴다 |
-| **EC2** | 키보드 모델 서버, PPG 모델 서버 | 서빙·배치 코드가 여기서 돈다 |
+| **RDS** (PostgreSQL) | windows / self_reports / users / **ppg_measure** / kbd_personal_baseline / kbd_global_seed | 전 모듈이 읽고 씁니다 |
+| **EC2** | 키보드 모델 서버, PPG 모델 서버 | 서빙·배치 코드가 여기서 돕니다 |
 | **S3** | PPG 원파형, 모델 번들(.pkl) | ppg_measure.raw_s3_key, 모델 로드 경로 |
 
 > 버킷·엔드포인트·경로는 팀 실제 값으로 치환(아래 `<...>`). 공개 IP는 민감도 낮습니다. **접속키(.pem)·.env·.pkl 은 절대 커밋 금지**(.gitignore 처리돼 있습니다).
