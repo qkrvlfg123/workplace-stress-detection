@@ -31,7 +31,7 @@ flowchart LR
 
 ## 검증 하이라이트
 
-- **세션 단위 분리로 누수 교정.** 발화 단위 분리는 AUC가 0.915로 과대추정 → 세션 단위로 분리해 실제 일반화(0.93) 측정.
+- **세션 단위 분리로 누수 차단.** 발화를 섞어 나누면 같은 대화가 학습·평가 양쪽에 들어가므로, 세션 식별자(`info.id`)를 그룹 키로 분리했습니다. 기록된 측정값은 세션 단위 홀드아웃 **0.9301**, 5-fold 세션 CV **0.9311 ± 0.0008**(`empathy-chatbot/results/`).
 - **재현성·안정성.** 2시드(s42 0.9301 / s123 0.9320, 차이 0.002) + 5-fold 세션 CV std 0.0008.
 - **모델 근거 선택.** KcELECTRA 0.9301 vs klue/bert-base 0.9255 (구어체·오타에 강한 베이스).
 - **ablation으로 기각.** 감성대화말뭉치 병합은 AUC 0.88로 하락 → 공감형 단독 채택.
@@ -124,7 +124,7 @@ flowchart LR
 
 ## Validation highlights
 
-- **Leakage fixed via session-level split.** Utterance-level split overestimated AUC at 0.915 → split by session to measure true generalization (0.93).
+- **Leakage blocked by session-level split.** Shuffling utterances would put the same conversation on both sides, so the split is grouped by session id (`info.id`). Recorded measurements: session holdout **0.9301**, 5-fold session CV **0.9311 ± 0.0008** (`empathy-chatbot/results/`).
 - **Reproducibility & stability.** 2 seeds (s42 0.9301 / s123 0.9320, Δ 0.002) + 5-fold session CV std 0.0008.
 - **Model chosen on evidence.** KcELECTRA 0.9301 vs klue/bert-base 0.9255 (base robust to colloquial text/typos).
 - **Rejected by ablation.** Merging an extra corpus dropped AUC to 0.88 → the empathy corpus alone was kept.
