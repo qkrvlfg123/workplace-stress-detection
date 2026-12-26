@@ -4,6 +4,8 @@
 
 # 케어퐁 공감챗봇 — 감정분류 모델 (KcELECTRA)
 
+[![공감 대화 감정분류 모델 한 장 요약 슬라이드](../docs/figs/portfolio_slide_emotion.jpg)](../docs/figs/portfolio_slide_emotion.jpg)
+
 한국어 문장 → 6감정 분류 → 감정별 전략 프롬프트로 LLM이 공감 답변 · Korean emotion classification (6 classes) → strategy routing → empathetic LLM reply
 
 ---

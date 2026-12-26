@@ -1,5 +1,9 @@
 # 케어퐁 (CarePong) 스트레스 감지 모델
 
+[![업무 과부하 감지 모델 한 장 요약 슬라이드](docs/figs/portfolio_slide.jpg)](docs/figs/portfolio_slide.jpg)
+
+공감 대화 감정분류 모델의 한 장 요약은 [emotion-classifier](emotion-classifier/README.md)에 있습니다.
+
 [![report](https://img.shields.io/badge/report-PDF-green)](docs/final_report.pdf)
 [![demo](https://img.shields.io/badge/demo-live-2e9bcb)](https://carepong-demo.vercel.app)
 
